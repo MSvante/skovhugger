@@ -69,30 +69,43 @@
   .strip span.done { color: var(--ink); background: repeating-linear-gradient(90deg, transparent 0 3px, rgba(22,22,19,.06) 3px 4px); }
   .strip span.now { background: var(--rule); color: var(--ink); }
 
-  .who { margin: 16px 0 6px; }
-  .who b { display: block; font-size: 22px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .darts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 4px; }
-  .dart { height: 46px; border: 1.5px dashed #b9bdb6; display: flex; align-items: center; justify-content: center;
-    font-family: var(--cond); font-stretch: condensed; font-size: 22px; font-weight: 700; border-radius: 2px; }
-  .dart.filled { border-style: solid; border-color: var(--ink); background: var(--hi); }
-  .dart.hit { background: var(--rule); }
-  .dart.miss { color: #a7aba4; }
-  .turnpts { font-size: 12px; color: var(--soft); min-height: 18px; }
-  .turnpts b { color: var(--ink); }
-
-  .pad { display: grid; gap: 6px; margin-top: 6px; }
-  .pad.quick { grid-template-columns: repeat(2, 1fr); }
-  .pad.quick button { padding: 18px 6px; font-family: var(--cond); font-stretch: condensed; font-size: 26px; font-weight: 700; }
-  .pad.nums { grid-template-columns: repeat(5, 1fr); }
-  .pad.nums button { padding: 12px 0; font-family: var(--cond); font-stretch: condensed; font-size: 19px; font-weight: 700; }
-  .mults { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
-  .mults button { font-size: 13px; padding: 9px 4px; }
-  .mults button.on { background: var(--rule); font-weight: 700; }
-  .actions { display: grid; grid-template-columns: 1fr 1fr 1.7fr; gap: 6px; margin-top: 10px; }
-  .actions button { padding: 15px 6px; font-size: 14px; }
+  /* one tap = one turn; the pad sits where the thumb is */
+  .play { display: flex; flex-direction: column; min-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px); }
+  .padarea { margin-top: auto; padding-top: 12px; }
+  .last { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    border-top: 1px solid var(--hair); margin-bottom: 6px; min-height: 40px; font-size: 13px; color: var(--soft); }
+  .last b { color: var(--ink); } .last .down { color: var(--red); font-weight: 700; }
+  .last .x { color: var(--ink); font-weight: 600; padding: 10px 0 10px 12px; }
+  .who { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .who b { font-family: var(--cond); font-stretch: condensed; font-size: 28px; line-height: 1;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who span { font-size: 12px; color: var(--soft); white-space: nowrap; }
+  .pad { display: grid; gap: 4px; }
+  .pad button { border: 0; border-radius: 2px; padding: 0; font-family: var(--cond); font-stretch: condensed; font-weight: 700; }
+  .pad .seg { background-color: var(--rule); color: var(--ink);
+    background-image: repeating-linear-gradient(90deg, var(--ink) 0 1.2px, transparent 1.2px 9px);
+    background-size: 100% 7px; background-repeat: no-repeat; box-shadow: inset 0 -3px 0 var(--rule-dk);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .pad .seg .k { font-family: -apple-system, system-ui, sans-serif; font-weight: 600; font-size: 11px; color: rgba(22,22,19,.6); }
+  .pad .miss { background: var(--hi); color: var(--red); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .pad button:active { background: var(--ink) !important; color: var(--rule) !important; box-shadow: none; }
+  .marks { grid-template-columns: repeat(6, 1fr); }
+  .marks .big { grid-column: span 1; height: 84px; font-size: 36px; }
+  .marks .miss.big { grid-column: span 3; font-size: 30px; }
+  .marks .small { height: 56px; font-size: 22px; }
+  .marks .small.w2 { grid-column: span 2; }
+  .duo { grid-template-columns: 1fr 1fr; }
+  .duo button { height: 120px; font-size: 40px; }
+  .board { grid-template-columns: repeat(7, 1fr); }
+  .board .seg { height: 52px; font-size: 19px; }
+  .board .seg.on { background: var(--ink); color: var(--rule); }
+  .board .done { grid-column: 1 / -1; height: 64px; font-size: 24px; margin-top: 2px; }
+  .board .done.has { background: var(--ink); color: var(--rule); box-shadow: none; }
+  .tally { min-height: 20px; font-size: 13px; color: var(--soft); margin: 0 0 6px; }
+  .tally b { color: var(--ink); font-family: var(--cond); font-stretch: condensed; font-size: 16px; }
 
   /* the rulers */
-  .rulers { margin: 18px 0 6px; }
+  .rulers { margin: 16px 0 0; }
   .ruler { margin: 0 0 12px; transition: opacity .25s, filter .25s; }
   .ruler.away .track { filter: blur(.7px) saturate(.7); opacity: .55; }
   .ruler.away .name { color: var(--soft); }
@@ -142,9 +155,9 @@
   .winner .name { font-family: var(--cond); font-stretch: condensed; font-weight: 700; font-size: 46px; line-height: .95; margin: 4px 0; }
   .winner .sub { margin: 0; }
   .menuhead { margin: 22px 0 12px; }
-  .toast { position: fixed; left: 14px; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 14px);
+  .toast { position: fixed; left: 14px; right: 14px; top: calc(env(safe-area-inset-top) + 10px);
     max-width: 612px; margin: 0 auto; background: var(--ink); color: var(--rule); padding: 11px 14px;
-    font-weight: 700; font-size: 14px; opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none; }
+    font-weight: 700; font-size: 14px; opacity: 0; transform: translateY(-8px); transition: opacity .2s, transform .2s; pointer-events: none; }
   .toast.show { opacity: 1; transform: none; }
 </style>
 </head>
@@ -178,21 +191,19 @@
 
   <!-- GAME -->
   <section id="game" class="hidden">
-    <div class="topbar">
-      <button class="x" id="menuBtn" style="padding-left:0">☰ Menu</button>
-      <span class="lbl" id="roundPill"></span>
+    <div class="play">
+      <div class="topbar">
+        <button class="x" id="menuBtn" style="padding-left:0">☰ Menu</button>
+        <span class="lbl" id="roundPill"></span>
+      </div>
+      <div class="strip" id="strip"></div>
+      <div class="rulers" id="scores"></div>
+      <div class="padarea">
+        <div class="last"><span id="lastMsg"></span><button class="x" id="undoBtn">↶ Fortryd</button></div>
+        <div class="who" id="who"></div>
+        <div id="padArea"></div>
+      </div>
     </div>
-    <div class="strip" id="strip"></div>
-    <div class="who" id="who"></div>
-    <div class="darts" id="darts"></div>
-    <div class="turnpts" id="turnPts"></div>
-    <div id="padArea"></div>
-    <div class="actions">
-      <button class="ghost" id="undoBtn">↶ Fortryd</button>
-      <button class="ghost" id="missRest">Rest miss</button>
-      <button class="primary" id="nextBtn">Næste</button>
-    </div>
-    <div class="rulers" id="scores"></div>
     <h2>Runde for runde</h2>
     <div class="tablewrap"><table id="table"></table></div>
   </section>
@@ -214,7 +225,7 @@
     <h2>Runde for runde</h2>
     <div class="tablewrap"><table id="finalTable"></table></div>
     <div class="stack" style="margin-top:14px">
-      <button class="ghost wide" id="endUndo">↶ Fortryd sidste kast</button>
+      <button class="ghost wide" id="endUndo">↶ Fortryd sidste tur</button>
       <button class="primary wide" id="againBtn">Spil igen med samme hold</button>
       <button class="wide" id="endNewBtn">Nyt spil</button>
     </div>
@@ -265,7 +276,8 @@ let view = null;
 function defaultTeams() { return [{ name: "Hold 1", players: ["", ""] }, { name: "Hold 2", players: ["", ""] }]; }
 function save() { localStorage.setItem(STORE, JSON.stringify({ ...S, cur })); }
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.teams) { cur = s.cur || []; delete s.cur; return s; } } catch {}
+  try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.teams) {
+    cur = (s.cur || []).filter(x => typeof x === "number"); delete s.cur; return s; } } catch {}
   return null;
 }
 
@@ -283,7 +295,8 @@ function compute() {
   const roundPts = S.teams.map(() => ROUNDS.map(() => 0));
   const seq = order();
   const done = S.turns.length;
-  S.turns.forEach((darts, i) => { const { r, ti } = seq[i]; roundPts[ti][r] += turnPoints(ROUNDS[r], darts); });
+  // a turn is stored as its points (older saves stored the darts)
+  S.turns.forEach((t, i) => { const { r, ti } = seq[i]; roundPts[ti][r] += typeof t === "number" ? t : turnPoints(ROUNDS[r], t); });
   // a team's round is closed when its last player's turn is in
   for (let r = 0; r < ROUNDS.length; r++) {
     S.teams.forEach((t, ti) => {
@@ -405,92 +418,70 @@ function renderGame() {
   $("roundPill").textContent = `Runde ${r + 1} af ${ROUNDS.length}`;
   $("strip").innerHTML = ROUNDS.map((rd, i) => `<span class="${i < r ? "done" : i === r ? "now" : ""}">${rd.key}</span>`).join("");
   $("scores").innerHTML = scoreCards(c, ti);
-  const teamSoFar = c.roundPts[ti][r];
-  $("who").innerHTML = `<b>${esc(pname(ti, pi))}</b>`;
-
-  $("darts").innerHTML = [0, 1, 2].map(i => {
-    const d = cur[i];
-    if (!d) return `<div class="dart"></div>`;
-    const hit = round.type === "41" ? d.n > 0 : hits(round, d);
-    return `<div class="dart filled ${hit ? "hit" : ""} ${d.n ? "" : "miss"}">${dartText(d)}</div>`;
-  }).join("");
-
-  const pts = turnPoints(round, cur);
-  if (round.type === "41") {
-    const sum = cur.reduce((s, d) => s + val(d), 0);
-    $("turnPts").innerHTML = cur.length ? (cur.length === 3 && sum === 41 ? `<b>41! +41 point</b>` : `Sum: ${sum}${cur.length === 3 ? " – ikke 41" : ""}`) : "";
-  } else {
-    $("turnPts").innerHTML = cur.length ? (pts ? `<b>+${pts} point</b>` : "Ingen point endnu") : "";
-  }
-
-  renderPad(round);
-  const full = cur.length >= 3;
-  $("nextBtn").disabled = !full;
-  $("missRest").disabled = full;
+  $("who").innerHTML = `<b>${esc(pname(ti, pi))}</b><span>${round.label}</span>`;
   $("undoBtn").disabled = !cur.length && !S.turns.length;
-  const lastOfTeam = pi === S.teams[ti].players.length - 1;
-  $("nextBtn").textContent = full && lastOfTeam
-    ? (teamSoFar + pts === 0 ? "Afslut – halvér!" : `Afslut runde (+${teamSoFar + pts})`)
-    : "Næste spiller";
+  $("lastMsg").innerHTML = lastText(c);
+  renderPad(round);
   $("table").innerHTML = tableHTML(c, r, ti);
 }
 
+// Number rounds and bull: the button IS the turn's result (17, 34, 51 ...). One tap.
+// 41: did it or didn't. Double/triple: tap each one hit, then done (miss is still one tap).
 function renderPad(round) {
   const area = $("padArea");
-  const dis = cur.length >= 3 ? "disabled" : "";
-  if (round.num) {
-    const n = round.num;
-    area.innerHTML = `<div class="pad quick">
-      <button ${dis} data-d="0:0">Miss</button>
-      <button ${dis} data-d="${n}:1">${n}</button>
-      <button ${dis} data-d="${n}:2">D${n}</button>
-      <button ${dis} data-d="${n}:3">T${n}</button></div>`;
-  } else if (round.type === "bull") {
-    area.innerHTML = `<div class="pad quick" style="grid-template-columns:repeat(3,1fr)">
-      <button ${dis} data-d="0:0">Miss</button>
-      <button ${dis} data-d="25:1">25</button>
-      <button ${dis} data-d="25:2">Bull 50</button></div>`;
-  } else if (round.type === "double" || round.type === "triple") {
+  const seg = (pts, k, cls) => `<button class="seg ${cls}" data-p="${pts}">${pts}${k ? `<span class="k">${k}</span>` : ""}</button>`;
+  if (round.num || round.type === "bull") {
+    const unit = round.num || 25, max = round.num ? 9 : 6;
+    let b = `<button class="miss big" data-p="0">Miss</button>`;
+    for (let k = 1; k <= max; k++) b += seg(k * unit, `${k}×${unit}`, k <= 3 ? "big" : max === 6 ? "small w2" : "small");
+    area.innerHTML = `<div class="pad marks">${b}</div>`;
+  } else if (round.type === "41") {
+    area.innerHTML = `<div class="pad duo"><button class="miss" data-p="0">Ikke 41</button>${seg(41, "", "")}</div>`;
+  } else {
     const m = round.type === "double" ? 2 : 3, p = m === 2 ? "D" : "T";
-    let b = `<button ${dis} data-d="0:0" style="grid-column:span ${m === 2 ? 4 : 5}">Miss / andet</button>`;
-    if (m === 2) b += `<button ${dis} data-d="25:2">Bull</button>`;
-    for (let i = 1; i <= 20; i++) b += `<button ${dis} data-d="${i}:${m}">${p}${i}</button>`;
-    area.innerHTML = `<div class="pad nums">${b}</div>`;
-  } else { // 41: full keypad
+    const sum = cur.reduce((a, b) => a + b, 0);
     let b = "";
-    for (let i = 1; i <= 20; i++) b += `<button ${dis} data-n="${i}">${i}</button>`;
-    area.innerHTML = `
-      <div class="mults">${[1, 2, 3].map(m => `<button data-m="${m}" class="${mult === m ? "on" : ""}">${["Single", "Dobbelt", "Tripel"][m - 1]}</button>`).join("")}</div>
-      <div class="pad nums">${b}
-        <button ${dis} data-d="25:1" style="grid-column:span 2">25</button>
-        <button ${dis} data-d="25:2" style="grid-column:span 1">50</button>
-        <button ${dis} data-d="0:0" style="grid-column:span 2">Miss</button></div>`;
+    for (let i = 1; i <= 20; i++) b += `<button class="seg" data-h="${i * m}">${p}${i}</button>`;
+    if (m === 2) b += `<button class="seg" data-h="50">Bull</button>`;
+    else b += `<button class="seg" disabled style="visibility:hidden"></button>`;
+    b += cur.length ? `<button class="done has" data-p="${sum}">Færdig · +${sum}</button>`
+                    : `<button class="done miss" data-p="0">Miss</button>`;
+    area.innerHTML = `<div class="tally">${cur.length ? cur.map(v => `<b>${v === 50 ? "Bull" : p + v / m}</b>`).join(" + ") + ` = <b>${sum}</b>` : "Tryk på hver " + (m === 2 ? "dobbelt" : "tripel") + " der sad"}</div><div class="pad board">${b}</div>`;
   }
 }
 
-$("padArea").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b || b.disabled) return;
-  if (b.dataset.m) { mult = +b.dataset.m; renderGame(); return; }
-  if (cur.length >= 3) return;
-  if (b.dataset.d) { const [n, m] = b.dataset.d.split(":").map(Number); cur.push({ n, m }); }
-  if (b.dataset.n) { cur.push({ n: +b.dataset.n, m: mult }); mult = 1; }
-  if (navigator.vibrate) navigator.vibrate(15);
-  save(); renderGame();
-});
-$("missRest").onclick = () => { while (cur.length < 3) cur.push({ n: 0, m: 0 }); save(); renderGame(); };
-$("nextBtn").onclick = () => {
-  if (cur.length < 3) return;
+function lastText(c) {
+  if (!c.done) return "";
+  const { r, ti, pi } = c.seq[c.done - 1], t = S.turns[c.done - 1];
+  const pts = typeof t === "number" ? t : turnPoints(ROUNDS[r], t);
+  let m = `${esc(pname(ti, pi))} <b>${pts ? "+" + pts : "miss"}</b>`;
+  const e = pi === S.teams[ti].players.length - 1 && c.hist[ti][r];
+  if (e) m += e.halved ? ` · ${esc(S.teams[ti].name)} <span class="down">halveret til ${e.total}</span>`
+                       : ` · ${esc(S.teams[ti].name)} <b>${e.total}</b>`;
+  return m;
+}
+function commit(pts) {
   const before = compute();
   const { r, ti } = before.seq[before.done];
-  S.turns.push(cur); cur = []; mult = 1; save();
+  S.turns.push(pts); cur = []; save();
   const after = compute();
   const e = after.hist[ti][r];
-  if (e) toast(e.halved ? `${S.teams[ti].name}: halveret til ${e.total}` : `${S.teams[ti].name}: +${e.pts} → ${e.total}`);
+  if (navigator.vibrate) navigator.vibrate(e && e.halved ? [30, 60, 30] : 15);
   renderGame();
-};
+}
+$("padArea").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  if (b.dataset.p !== undefined) return commit(+b.dataset.p);
+  if (b.dataset.h) {
+    cur.push(+b.dataset.h);
+    if (cur.length >= 3) return commit(cur.reduce((a, v) => a + v, 0));
+    if (navigator.vibrate) navigator.vibrate(10);
+    save(); renderGame();
+  }
+});
 function undo() {
   if (cur.length) cur.pop();
-  else if (S.turns.length) { cur = S.turns.pop(); cur.pop(); }
+  else if (S.turns.length) S.turns.pop();
   save();
   renderGame();
   if (view !== "game") show("game");
