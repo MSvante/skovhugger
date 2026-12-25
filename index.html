@@ -118,7 +118,7 @@
         <li>Bullseye: yderste bull = 25, inderste = 50.</li>
         <li>Rammer <b>ingen</b> på holdet målet, halveres holdets point.</li>
         <li>Flest point efter 10 runder vinder.</li>
-        <li>Op til 4 hold med op til 4 spillere hver.</li>
+        <li>2–4 hold med 1–4 spillere hver.</li>
       </ol>
     </details>
   </section>
@@ -187,7 +187,7 @@ const ROUNDS = [
   { key: "B",  label: "Bullseye", hint: "Yderste 25 · inderste 50", type: "bull" },
 ];
 const STORE = "skovhugger.v1";
-const MAX_TEAMS = 4, MAX_PLAYERS = 4;
+const MIN_TEAMS = 2, MAX_TEAMS = 4, MAX_PLAYERS = 4;
 
 // A dart is {n, m}: n = 1..20 or 25 (bull), m = 1..3 (bull: 1 or 2). Miss = {n:0, m:0}.
 const val = d => d.n * d.m;
@@ -207,9 +207,9 @@ function turnPoints(round, darts) {
 }
 
 // ---------- state ----------
-let S = load() || { teams: defaultTeams(), roundUp: true, turns: null };
 let cur = [];          // darts for the current player
 let mult = 1;          // multiplier selected on the full keypad
+let S = load() || { teams: defaultTeams(), roundUp: true, turns: null };
 let view = null;
 
 function defaultTeams() { return [{ name: "Hold 1", players: ["", ""] }, { name: "Hold 2", players: ["", ""] }]; }
@@ -265,7 +265,7 @@ function renderSetup() {
     <div class="card stack">
       <div class="row">
         <input type="text" class="grow" data-team="${ti}" value="${esc(t.name)}" placeholder="Holdnavn" style="font-weight:700">
-        ${S.teams.length > 1 ? `<button class="x" data-rmteam="${ti}" aria-label="Fjern hold">✕</button>` : ""}
+        ${S.teams.length > MIN_TEAMS ? `<button class="x" data-rmteam="${ti}" aria-label="Fjern hold">✕</button>` : ""}
       </div>
       ${t.players.map((p, pi) => `
         <div class="row">
@@ -286,14 +286,15 @@ $("teamsEdit").addEventListener("input", e => {
 });
 $("teamsEdit").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.rmteam) S.teams.splice(+b.dataset.rmteam, 1);
+  if (b.dataset.rmteam && S.teams.length > MIN_TEAMS) S.teams.splice(+b.dataset.rmteam, 1);
   if (b.dataset.addplayer && S.teams[+b.dataset.addplayer].players.length < MAX_PLAYERS) S.teams[+b.dataset.addplayer].players.push("");
-  if (b.dataset.rmplayer) { const [ti, pi] = b.dataset.rmplayer.split(":").map(Number); S.teams[ti].players.splice(pi, 1); }
+  if (b.dataset.rmplayer) { const [ti, pi] = b.dataset.rmplayer.split(":").map(Number); if (S.teams[ti].players.length > 1) S.teams[ti].players.splice(pi, 1); }
   save(); renderSetup();
 });
 $("addTeam").onclick = () => { if (S.teams.length >= MAX_TEAMS) return; S.teams.push({ name: `Hold ${S.teams.length + 1}`, players: [""] }); save(); renderSetup(); };
 $("roundUp").onchange = e => { S.roundUp = e.target.checked; save(); };
 $("startBtn").onclick = () => {
+  if (S.teams.length < MIN_TEAMS || S.teams.some(t => !t.players.length)) { toast("Mindst 2 hold med 1 spiller hver"); return; }
   S.teams.forEach((t, i) => { t.name = t.name.trim() || `Hold ${i + 1}`; t.players = t.players.map(p => p.trim()); });
   S.turns = []; cur = []; mult = 1; save(); renderGame(); show("game");
 };
@@ -451,6 +452,8 @@ let tt;
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2200); }
 
 // boot
+while (S.teams.length < MIN_TEAMS) S.teams.push({ name: `Hold ${S.teams.length + 1}`, players: [""] });
+S.teams.forEach(t => { if (!t.players.length) t.players.push(""); });
 $("roundUp").checked = S.roundUp !== false;
 if (S.turns) { renderGame(); if (view !== "end") show("game"); } else { renderSetup(); show("setup"); }
 </script>
