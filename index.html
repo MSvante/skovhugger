@@ -44,17 +44,28 @@
 
   /* setup */
   h1 { font-family: var(--cond); font-stretch: condensed; font-size: 56px; line-height: .9; margin: 26px 0 0; position: relative; display: inline-block; }
-  .teamblock { border-top: 2px solid var(--ink); padding: 8px 0 14px; }
-  .addplayer { margin-top: 8px; padding: 8px 10px; font-size: 13px; }
-  .setupfoot { margin-top: 6px; border-top: 2px solid var(--ink); padding-top: 12px; }
+  .setupscreen { display: flex; flex-direction: column; min-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 22px); }
+  /* teams stand side by side, head to head */
+  .cols { display: grid; gap: 0 12px; margin-top: 6px; }
+  .col { border-top: 3px solid var(--ink); padding-top: 6px; min-width: 0; }
+  .col .colhead { display: flex; justify-content: space-between; align-items: center; height: 24px; }
+  .col .colhead .x { padding: 4px 0 4px 8px; font-size: 13px; }
+  .col input.teamname { font-size: var(--tn, 22px); padding: 4px 0 6px; border-bottom: 0; }
+  .col input.pl { font-size: 14px; padding: 8px 0; }
+  .col .pm { display: flex; justify-content: space-between; align-items: center; }
+  .col .addp.rm { font-size: 20px; padding: 4px 2px 4px 10px; }
+  .col .addp { box-shadow: none; background: none; padding: 9px 0; color: var(--soft); font-size: 13px; text-align: left; }
+  .col .max { font-size: 11px; color: var(--soft); padding: 9px 0; }
+  .addcol { box-shadow: none; border-top: 3px dashed var(--grey); border-radius: 0; background: none; color: var(--soft);
+    padding: 6px 0 0; font-size: 26px; line-height: 1; align-self: start; height: 120px; }
+  .setupfoot { margin-top: auto; padding-top: 18px; }
+  .ruleslist { display: grid; grid-template-columns: 52px 1fr; gap: 8px 10px; margin: 12px 0 24px; font-size: 13px; color: var(--soft); }
+  .ruleslist dt { font-family: var(--cond); font-stretch: condensed; font-weight: 700; font-size: 16px; color: var(--ink); }
+  .ruleslist dt.r { color: var(--red); }
+  .ruleslist dd { margin: 0; }
   label.check { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--soft); margin: 4px 0 14px; }
   label.check input { width: 18px; height: 18px; accent-color: var(--ink); }
   .startbtn { padding: 17px; font-size: 16px; }
-  details { margin-top: 18px; border-top: 1px solid var(--hair); }
-  details summary { cursor: pointer; padding: 10px 0; color: var(--soft); font-size: 13px; }
-  .rules { color: var(--soft); font-size: 13px; padding-left: 18px; }
-  .rules li { margin: 4px 0; }
-
   /* game */
   .play { display: flex; flex-direction: column; min-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 22px); }
   .topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 4px 0 4px; }
@@ -145,28 +156,24 @@
 <main>
   <!-- SETUP -->
   <section id="setup" class="hidden">
-    <h1>Skovhugger</h1>
-    <p class="sub">Ram målet. Rammer holdet intet, hugges pointene over på midten.</p>
-    <div id="teamsEdit"></div>
-    <button class="ghost wide" id="addTeam">+ Tilføj hold</button>
-    <div class="setupfoot">
-      <label class="check"><input type="checkbox" id="roundUp" checked> Rund op ved halvering (15 → 8)</label>
-      <button class="primary wide startbtn" id="startBtn">Start spil</button>
+    <div class="setupscreen">
+      <h1>Skovhugger</h1>
+      <p class="sub">2–4 hold kaster mod samme mål. Rammer et hold intet i runden, hugges pointene over.</p>
+      <div class="cols" id="teamsEdit"></div>
+      <div class="setupfoot">
+        <label class="check"><input type="checkbox" id="roundUp" checked> Rund op ved halvering (15 → 8)</label>
+        <button class="primary wide startbtn" id="startBtn">Start spil</button>
+      </div>
     </div>
-    <details>
-      <summary>Regler</summary>
-      <ol class="rules">
-        <li>Der spilles 10 runder: 15, 16, en dobbelt, 17, 18, en tripel, 19, 20, 41 og bullseye.</li>
-        <li>Holdene skiftes. Hver spiller på holdet kaster 3 pile mod rundens mål.</li>
-        <li>Holdet får point for alt der rammer målet (fx dobbelt 15 = 30, tripel 15 = 45).</li>
-        <li>Dobbelt/tripel-runden: enhver dobbelt eller tripel tæller med sin værdi (D20 = 40).</li>
-        <li>41: en spillers tre pile skal tilsammen give præcis 41 → 41 point.</li>
-        <li>Bullseye: yderste bull = 25, inderste = 50.</li>
-        <li>Rammer <b>ingen</b> på holdet målet, halveres holdets point.</li>
-        <li>Flest point efter 10 runder vinder.</li>
-        <li>2–4 hold med 1–4 spillere hver.</li>
-      </ol>
-    </details>
+    <h2>Runderne</h2>
+    <div class="strip"><span>15</span><span>16</span><span>D</span><span>17</span><span>18</span><span>T</span><span>19</span><span>20</span><span>41</span><span>B</span></div>
+    <dl class="ruleslist">
+      <dt>15–20</dt><dd>Kun det tal tæller. Dobbelt og tripel giver 2× og 3× (T17 = 51).</dd>
+      <dt>D · T</dt><dd>Enhver dobbelt eller tripel tæller med sin værdi. Bull er en dobbelt (50).</dd>
+      <dt>41</dt><dd>En spillers tre pile skal give præcis 41.</dd>
+      <dt>B</dt><dd>Yderste bull 25, inderste 50.</dd>
+      <dt class="r">½</dt><dd>Rammer ingen på holdet målet, halveres holdets point. Flest point efter 10 runder vinder.</dd>
+    </dl>
   </section>
 
   <!-- GAME -->
@@ -306,23 +313,21 @@ function show(id) {
 }
 
 function renderSetup() {
-  const box = $("teamsEdit");
-  box.innerHTML = S.teams.map((t, ti) => `
-    <div class="teamblock">
-      <span class="lbl">Hold ${ti + 1}</span>
-      <div class="row">
-        <input type="text" class="grow teamname" data-team="${ti}" value="${esc(t.name)}" placeholder="Holdnavn">
-        ${S.teams.length > MIN_TEAMS ? `<button class="x" data-rmteam="${ti}" aria-label="Fjern hold">✕</button>` : ""}
-      </div>
+  const n = S.teams.length, canAdd = n < MAX_TEAMS;
+  $("teamsEdit").style.setProperty("--tn", ["", "", "24px", "19px", "17px"][n]);
+  $("teamsEdit").style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))${canAdd ? " 34px" : ""}`;
+  $("teamsEdit").innerHTML = S.teams.map((t, ti) => `
+    <div class="col">
+      <div class="colhead"><span class="lbl">Hold ${ti + 1}</span>
+        ${n > MIN_TEAMS ? `<button class="x" data-rmteam="${ti}" aria-label="Fjern hold">✕</button>` : ""}</div>
+      <input type="text" class="teamname" data-team="${ti}" value="${esc(t.name)}" placeholder="Holdnavn">
       ${t.players.map((p, pi) => `
-        <div class="row">
-          <input type="text" class="grow" data-player="${ti}:${pi}" value="${esc(p)}" placeholder="Spiller ${pi + 1}">
-          ${t.players.length > 1 ? `<button class="x" data-rmplayer="${ti}:${pi}" aria-label="Fjern spiller">✕</button>` : ""}
-        </div>`).join("")}
-      ${t.players.length < MAX_PLAYERS ? `<button class="ghost addplayer" data-addplayer="${ti}">+ Spiller</button>` : `<div class="lbl" style="margin-top:8px">Max ${MAX_PLAYERS} spillere pr. hold</div>`}
-    </div>`).join("");
-  $("addTeam").disabled = S.teams.length >= MAX_TEAMS;
-  $("addTeam").textContent = S.teams.length >= MAX_TEAMS ? `Max ${MAX_TEAMS} hold` : "+ Tilføj hold";
+          <input type="text" class="pl" data-player="${ti}:${pi}" value="${esc(p)}" placeholder="Spiller ${pi + 1}">`).join("")}
+      <div class="pm">
+        ${t.players.length < MAX_PLAYERS ? `<button class="addp" data-addplayer="${ti}">+ spiller</button>` : `<span class="max">Max ${MAX_PLAYERS}</span>`}
+        ${t.players.length > 1 ? `<button class="addp rm" data-rmplayer="${ti}:${t.players.length - 1}" aria-label="Fjern sidste spiller">−</button>` : ""}
+      </div>
+    </div>`).join("") + (canAdd ? `<button class="addcol" data-addteam="1" aria-label="Tilføj hold">+</button>` : "");
 }
 
 $("teamsEdit").addEventListener("input", e => {
@@ -333,12 +338,12 @@ $("teamsEdit").addEventListener("input", e => {
 });
 $("teamsEdit").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.addteam && S.teams.length < MAX_TEAMS) S.teams.push({ name: `Hold ${S.teams.length + 1}`, players: [""] });
   if (b.dataset.rmteam && S.teams.length > MIN_TEAMS) S.teams.splice(+b.dataset.rmteam, 1);
   if (b.dataset.addplayer && S.teams[+b.dataset.addplayer].players.length < MAX_PLAYERS) S.teams[+b.dataset.addplayer].players.push("");
   if (b.dataset.rmplayer) { const [ti, pi] = b.dataset.rmplayer.split(":").map(Number); if (S.teams[ti].players.length > 1) S.teams[ti].players.splice(pi, 1); }
   save(); renderSetup();
 });
-$("addTeam").onclick = () => { if (S.teams.length >= MAX_TEAMS) return; S.teams.push({ name: `Hold ${S.teams.length + 1}`, players: [""] }); save(); renderSetup(); };
 $("roundUp").onchange = e => { S.roundUp = e.target.checked; save(); };
 $("startBtn").onclick = () => {
   if (S.teams.length < MIN_TEAMS || S.teams.some(t => !t.players.length)) { toast("Mindst 2 hold med 1 spiller hver"); return; }
