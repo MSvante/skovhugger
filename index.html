@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<title>Skovhugger</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪓</text></svg>">
+<style>
+  :root {
+    --bg: #14110f; --panel: #1f1a17; --panel2: #2a231f; --line: #3a302a;
+    --text: #f3ece4; --muted: #a8998c; --accent: #d9a441; --green: #3fa36b;
+    --red: #d2483c; --blue: #4d8fd6;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 16px); }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin: 16px 0 4px; letter-spacing: .02em; }
+  h2 { font-size: 1.1rem; margin: 20px 0 8px; color: var(--muted); font-weight: 600; }
+  .sub { color: var(--muted); margin: 0 0 12px; }
+  button { font: inherit; color: inherit; border: 0; border-radius: 10px; cursor: pointer;
+    background: var(--panel2); padding: 12px 14px; touch-action: manipulation; }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .35; cursor: default; transform: none; }
+  .primary { background: var(--accent); color: #1a1208; font-weight: 700; }
+  .danger { background: transparent; color: var(--red); border: 1px solid var(--line); }
+  .ghost { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+  input[type=text] { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 8px; padding: 10px; width: 100%; min-width: 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 10px 0; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > .grow { flex: 1; min-width: 0; }
+  .stack > * + * { margin-top: 8px; }
+  .hidden { display: none !important; }
+  .x { padding: 8px 12px; background: transparent; color: var(--muted); }
+
+  /* game header */
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 4px; }
+  .roundpill { color: var(--muted); font-size: .9rem; }
+  .target { text-align: center; margin: 6px 0 2px; }
+  .target .big { font-size: 3rem; font-weight: 800; color: var(--accent); line-height: 1.05; }
+  .target .hint { color: var(--muted); font-size: .9rem; }
+  .who { text-align: center; font-size: 1.25rem; margin: 8px 0; }
+  .who b { color: var(--text); }
+  .who .team { color: var(--muted); font-size: .95rem; display: block; }
+
+  .darts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+  .dart { background: var(--panel); border: 2px dashed var(--line); border-radius: 12px; height: 58px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 700; }
+  .dart.filled { border-style: solid; border-color: var(--accent); }
+  .dart.hit { background: rgba(63,163,107,.18); border-color: var(--green); }
+  .dart.miss { color: var(--muted); }
+  .turnpts { text-align: center; color: var(--muted); min-height: 1.4em; }
+  .turnpts b { color: var(--green); }
+
+  .pad { display: grid; gap: 8px; margin-top: 8px; }
+  .pad.quick { grid-template-columns: repeat(2, 1fr); }
+  .pad.quick button { padding: 22px 8px; font-size: 1.35rem; font-weight: 700; }
+  .pad.nums { grid-template-columns: repeat(5, 1fr); }
+  .pad.nums button { padding: 14px 0; font-size: 1.1rem; font-weight: 600; }
+  .mults { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .mults button.on { background: var(--blue); color: #fff; font-weight: 700; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 8px; margin-top: 12px; }
+  .actions button { padding: 16px 8px; }
+
+  /* scoreboard */
+  .scores { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin: 6px 0; }
+  .score { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .score.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .score .n { color: var(--muted); font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .score .v { font-size: 1.8rem; font-weight: 800; }
+  .score .d { font-size: .85rem; min-height: 1.2em; }
+  .up { color: var(--green); } .down { color: var(--red); }
+
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { padding: 6px 6px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  td.cur { background: rgba(217,164,65,.10); }
+  td small { color: var(--muted); display: block; font-size: .78rem; }
+  .tablewrap { overflow-x: auto; }
+
+  .winner { text-align: center; padding: 20px 10px; }
+  .winner .trophy { font-size: 3.5rem; }
+  .winner .name { font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+  .rules li { margin: 4px 0; }
+  .rules { color: var(--muted); font-size: .95rem; }
+  details summary { cursor: pointer; color: var(--muted); padding: 6px 0; }
+  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); transform: translateX(-50%);
+    background: var(--panel2); border: 1px solid var(--line); padding: 10px 16px; border-radius: 999px;
+    font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<main>
+  <!-- SETUP -->
+  <section id="setup" class="hidden">
+    <h1>🪓 Skovhugger</h1>
+    <p class="sub">Dartspil for hold. Hit målet – eller få halveret dine point.</p>
+    <div id="teamsEdit"></div>
+    <div class="row">
+      <button class="ghost grow" id="addTeam">+ Tilføj hold</button>
+    </div>
+    <div class="card stack">
+      <label class="row"><input type="checkbox" id="roundUp" checked> <span class="grow">Rund op ved halvering (15 → 8)</span></label>
+    </div>
+    <button class="primary" style="width:100%;padding:16px;font-size:1.1rem;margin-top:6px" id="startBtn">Start spil</button>
+    <details class="card">
+      <summary>Regler</summary>
+      <ol class="rules">
+        <li>Der spilles 10 runder: 15, 16, en dobbelt, 17, 18, en tripel, 19, 20, 41 og bullseye.</li>
+        <li>Holdene skiftes. Hver spiller på holdet kaster 3 pile mod rundens mål.</li>
+        <li>Holdet får point for alt der rammer målet (fx dobbelt 15 = 30, tripel 15 = 45).</li>
+        <li>Dobbelt/tripel-runden: enhver dobbelt eller tripel tæller med sin værdi (D20 = 40).</li>
+        <li>41: en spillers tre pile skal tilsammen give præcis 41 → 41 point.</li>
+        <li>Bullseye: yderste bull = 25, inderste = 50.</li>
+        <li>Rammer <b>ingen</b> på holdet målet, halveres holdets point.</li>
+        <li>Flest point efter 10 runder vinder.</li>
+      </ol>
+    </details>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="hidden">
+    <div class="topbar">
+      <button class="x" id="menuBtn">☰ Menu</button>
+      <span class="roundpill" id="roundPill"></span>
+    </div>
+    <div class="scores" id="scores"></div>
+    <div class="target">
+      <div class="big" id="targetBig"></div>
+      <div class="hint" id="targetHint"></div>
+    </div>
+    <div class="who" id="who"></div>
+    <div class="darts" id="darts"></div>
+    <div class="turnpts" id="turnPts"></div>
+    <div id="padArea"></div>
+    <div class="actions">
+      <button class="ghost" id="undoBtn">↶ Fortryd</button>
+      <button class="ghost" id="missRest">Rest miss</button>
+      <button class="primary" id="nextBtn">Næste</button>
+    </div>
+    <h2>Pointtavle</h2>
+    <div class="card tablewrap"><table id="table"></table></div>
+  </section>
+
+  <!-- MENU -->
+  <section id="menu" class="hidden">
+    <h1>Menu</h1>
+    <div class="stack">
+      <button style="width:100%" id="resumeBtn" class="primary">Fortsæt spillet</button>
+      <button style="width:100%" id="restartBtn">Start forfra med samme hold</button>
+      <button style="width:100%" id="newBtn" class="danger">Nyt spil (nye hold)</button>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section id="end" class="hidden">
+    <div class="card winner" id="winner"></div>
+    <div class="scores" id="finalScores"></div>
+    <h2>Pointtavle</h2>
+    <div class="card tablewrap"><table id="finalTable"></table></div>
+    <div class="stack" style="margin-top:12px">
+      <button style="width:100%" class="ghost" id="endUndo">↶ Fortryd sidste kast</button>
+      <button style="width:100%" class="primary" id="againBtn">Spil igen med samme hold</button>
+      <button style="width:100%" id="endNewBtn">Nyt spil</button>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const ROUNDS = [
+  { key: "15", label: "15", hint: "Kun 15'ere tæller", num: 15 },
+  { key: "16", label: "16", hint: "Kun 16'ere tæller", num: 16 },
+  { key: "D",  label: "Dobbelt", hint: "Enhver dobbelt tæller (inkl. bull 50)", type: "double" },
+  { key: "17", label: "17", hint: "Kun 17'ere tæller", num: 17 },
+  { key: "18", label: "18", hint: "Kun 18'ere tæller", num: 18 },
+  { key: "T",  label: "Tripel", hint: "Enhver tripel tæller", type: "triple" },
+  { key: "19", label: "19", hint: "Kun 19'ere tæller", num: 19 },
+  { key: "20", label: "20", hint: "Kun 20'ere tæller", num: 20 },
+  { key: "41", label: "41", hint: "De 3 pile skal give præcis 41", type: "41" },
+  { key: "B",  label: "Bullseye", hint: "Yderste 25 · inderste 50", type: "bull" },
+];
+const STORE = "skovhugger.v1";
+
+// A dart is {n, m}: n = 1..20 or 25 (bull), m = 1..3 (bull: 1 or 2). Miss = {n:0, m:0}.
+const val = d => d.n * d.m;
+const dartText = d => !d.n ? "–" : d.n === 25 ? (d.m === 2 ? "Bull" : "25") : (["", "", "D", "T"][d.m] + d.n);
+
+function hits(round, d) {
+  if (!d.n) return false;
+  if (round.num) return d.n === round.num;
+  if (round.type === "double") return d.m === 2;
+  if (round.type === "triple") return d.m === 3;
+  if (round.type === "bull") return d.n === 25;
+  return false; // 41 is judged on the whole turn
+}
+function turnPoints(round, darts) {
+  if (round.type === "41") return darts.length === 3 && darts.reduce((s, d) => s + val(d), 0) === 41 ? 41 : 0;
+  return darts.filter(d => hits(round, d)).reduce((s, d) => s + val(d), 0);
+}
+
+// ---------- state ----------
+let S = load() || { teams: defaultTeams(), roundUp: true, turns: null };
+let cur = [];          // darts for the current player
+let mult = 1;          // multiplier selected on the full keypad
+let view = null;
+
+function defaultTeams() { return [{ name: "Hold 1", players: ["", ""] }, { name: "Hold 2", players: ["", ""] }]; }
+function save() { localStorage.setItem(STORE, JSON.stringify({ ...S, cur })); }
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.teams) { cur = s.cur || []; delete s.cur; return s; } } catch {}
+  return null;
+}
+
+// Turn order: for each round, each team in order, each of its players.
+function order() {
+  const seq = [];
+  ROUNDS.forEach((_, r) => S.teams.forEach((t, ti) => t.players.forEach((_, pi) => seq.push({ r, ti, pi }))));
+  return seq;
+}
+
+// Replays all turns and returns per-team history.
+function compute() {
+  const hist = S.teams.map(() => []); // hist[ti][r] = {pts, halved, total, before}
+  const totals = S.teams.map(() => 0);
+  const roundPts = S.teams.map(() => ROUNDS.map(() => 0));
+  const seq = order();
+  const done = S.turns.length;
+  S.turns.forEach((darts, i) => { const { r, ti } = seq[i]; roundPts[ti][r] += turnPoints(ROUNDS[r], darts); });
+  // a team's round is closed when its last player's turn is in
+  for (let r = 0; r < ROUNDS.length; r++) {
+    S.teams.forEach((t, ti) => {
+      const lastIdx = seq.findIndex(s => s.r === r && s.ti === ti && s.pi === t.players.length - 1);
+      if (lastIdx >= done) return;
+      const before = totals[ti], pts = roundPts[ti][r];
+      const halved = pts === 0;
+      totals[ti] = halved ? (S.roundUp ? Math.ceil(before / 2) : Math.floor(before / 2)) : before + pts;
+      hist[ti][r] = { pts, halved, total: totals[ti], before };
+    });
+  }
+  return { hist, totals, roundPts, seq, done, finished: done >= seq.length };
+}
+
+// ---------- rendering ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pname = (ti, pi) => S.teams[ti].players[pi] || `Spiller ${pi + 1}`;
+
+function show(id) {
+  ["setup", "game", "menu", "end"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+  view = id;
+  window.scrollTo(0, 0);
+}
+
+function renderSetup() {
+  const box = $("teamsEdit");
+  box.innerHTML = S.teams.map((t, ti) => `
+    <div class="card stack">
+      <div class="row">
+        <input type="text" class="grow" data-team="${ti}" value="${esc(t.name)}" placeholder="Holdnavn" style="font-weight:700">
+        ${S.teams.length > 1 ? `<button class="x" data-rmteam="${ti}" aria-label="Fjern hold">✕</button>` : ""}
+      </div>
+      ${t.players.map((p, pi) => `
+        <div class="row">
+          <input type="text" class="grow" data-player="${ti}:${pi}" value="${esc(p)}" placeholder="Spiller ${pi + 1}">
+          ${t.players.length > 1 ? `<button class="x" data-rmplayer="${ti}:${pi}" aria-label="Fjern spiller">✕</button>` : ""}
+        </div>`).join("")}
+      <button class="ghost" data-addplayer="${ti}">+ Spiller</button>
+    </div>`).join("");
+}
+
+$("teamsEdit").addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.team) S.teams[+t.dataset.team].name = t.value;
+  if (t.dataset.player) { const [ti, pi] = t.dataset.player.split(":").map(Number); S.teams[ti].players[pi] = t.value; }
+  save();
+});
+$("teamsEdit").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.rmteam) S.teams.splice(+b.dataset.rmteam, 1);
+  if (b.dataset.addplayer) S.teams[+b.dataset.addplayer].players.push("");
+  if (b.dataset.rmplayer) { const [ti, pi] = b.dataset.rmplayer.split(":").map(Number); S.teams[ti].players.splice(pi, 1); }
+  save(); renderSetup();
+});
+$("addTeam").onclick = () => { S.teams.push({ name: `Hold ${S.teams.length + 1}`, players: [""] }); save(); renderSetup(); };
+$("roundUp").onchange = e => { S.roundUp = e.target.checked; save(); };
+$("startBtn").onclick = () => {
+  S.teams.forEach((t, i) => { t.name = t.name.trim() || `Hold ${i + 1}`; t.players = t.players.map(p => p.trim()); });
+  S.turns = []; cur = []; mult = 1; save(); renderGame(); show("game");
+};
+
+function scoreCards(c, activeTi) {
+  return S.teams.map((t, ti) => {
+    const last = [...c.hist[ti]].reverse().find(Boolean);
+    let delta = "";
+    if (last) delta = last.halved ? `<span class="down">½ ${last.before} → ${last.total}</span>` : `<span class="up">+${last.pts}</span>`;
+    return `<div class="score ${ti === activeTi ? "active" : ""}">
+      <div class="n">${esc(t.name)}</div><div class="v">${c.totals[ti]}</div><div class="d">${delta}</div></div>`;
+  }).join("");
+}
+
+function tableHTML(c, curR, curTi) {
+  let h = `<tr><th>Runde</th>${S.teams.map(t => `<th>${esc(t.name)}</th>`).join("")}</tr>`;
+  ROUNDS.forEach((rd, r) => {
+    h += `<tr><td>${rd.label}</td>` + S.teams.map((_, ti) => {
+      const e = c.hist[ti][r];
+      const isCur = r === curR && ti === curTi;
+      if (!e) {
+        const partial = isCur || (r === curR && c.roundPts[ti][r]) ? c.roundPts[ti][r] : null;
+        return `<td class="${isCur ? "cur" : ""}">${partial !== null ? `<small>+${partial} indtil nu</small>` : ""}</td>`;
+      }
+      return `<td><b>${e.total}</b><small class="${e.halved ? "down" : "up"}">${e.halved ? "halveret" : "+" + e.pts}</small></td>`;
+    }).join("") + `</tr>`;
+  });
+  return h;
+}
+
+function renderGame() {
+  const c = compute();
+  if (c.finished) { renderEnd(c); show("end"); return; }
+  const { r, ti, pi } = c.seq[c.done];
+  const round = ROUNDS[r];
+  $("roundPill").textContent = `Runde ${r + 1} af ${ROUNDS.length}`;
+  $("scores").innerHTML = scoreCards(c, ti);
+  $("targetBig").textContent = round.label;
+  $("targetHint").textContent = round.hint;
+  const teamSoFar = c.roundPts[ti][r];
+  $("who").innerHTML = `<span class="team">${esc(S.teams[ti].name)} · holdet har ${teamSoFar} point i runden</span><b>${esc(pname(ti, pi))}</b>`;
+
+  $("darts").innerHTML = [0, 1, 2].map(i => {
+    const d = cur[i];
+    if (!d) return `<div class="dart"></div>`;
+    const hit = round.type === "41" ? d.n > 0 : hits(round, d);
+    return `<div class="dart filled ${hit ? "hit" : ""} ${d.n ? "" : "miss"}">${dartText(d)}</div>`;
+  }).join("");
+
+  const pts = turnPoints(round, cur);
+  if (round.type === "41") {
+    const sum = cur.reduce((s, d) => s + val(d), 0);
+    $("turnPts").innerHTML = cur.length ? (cur.length === 3 && sum === 41 ? `<b>41! +41 point</b>` : `Sum: ${sum}${cur.length === 3 ? " – ikke 41" : ""}`) : "";
+  } else {
+    $("turnPts").innerHTML = cur.length ? (pts ? `<b>+${pts} point</b>` : "Ingen point endnu") : "";
+  }
+
+  renderPad(round);
+  const full = cur.length >= 3;
+  $("nextBtn").disabled = !full;
+  $("missRest").disabled = full;
+  $("undoBtn").disabled = !cur.length && !S.turns.length;
+  const lastOfTeam = pi === S.teams[ti].players.length - 1;
+  $("nextBtn").textContent = full && lastOfTeam
+    ? (teamSoFar + pts === 0 ? "Afslut – halvér!" : `Afslut runde (+${teamSoFar + pts})`)
+    : "Næste spiller";
+  $("table").innerHTML = tableHTML(c, r, ti);
+}
+
+function renderPad(round) {
+  const area = $("padArea");
+  const dis = cur.length >= 3 ? "disabled" : "";
+  if (round.num) {
+    const n = round.num;
+    area.innerHTML = `<div class="pad quick">
+      <button ${dis} data-d="0:0">Miss</button>
+      <button ${dis} data-d="${n}:1">${n}</button>
+      <button ${dis} data-d="${n}:2">D${n}</button>
+      <button ${dis} data-d="${n}:3">T${n}</button></div>`;
+  } else if (round.type === "bull") {
+    area.innerHTML = `<div class="pad quick" style="grid-template-columns:repeat(3,1fr)">
+      <button ${dis} data-d="0:0">Miss</button>
+      <button ${dis} data-d="25:1">25</button>
+      <button ${dis} data-d="25:2">Bull 50</button></div>`;
+  } else if (round.type === "double" || round.type === "triple") {
+    const m = round.type === "double" ? 2 : 3, p = m === 2 ? "D" : "T";
+    let b = `<button ${dis} data-d="0:0" style="grid-column:span ${m === 2 ? 4 : 5}">Miss / andet</button>`;
+    if (m === 2) b += `<button ${dis} data-d="25:2">Bull</button>`;
+    for (let i = 1; i <= 20; i++) b += `<button ${dis} data-d="${i}:${m}">${p}${i}</button>`;
+    area.innerHTML = `<div class="pad nums">${b}</div>`;
+  } else { // 41: full keypad
+    let b = "";
+    for (let i = 1; i <= 20; i++) b += `<button ${dis} data-n="${i}">${i}</button>`;
+    area.innerHTML = `
+      <div class="mults">${[1, 2, 3].map(m => `<button data-m="${m}" class="${mult === m ? "on" : ""}">${["Single", "Dobbelt", "Tripel"][m - 1]}</button>`).join("")}</div>
+      <div class="pad nums">${b}
+        <button ${dis} data-d="25:1" style="grid-column:span 2">25</button>
+        <button ${dis} data-d="25:2" style="grid-column:span 1">50</button>
+        <button ${dis} data-d="0:0" style="grid-column:span 2">Miss</button></div>`;
+  }
+}
+
+$("padArea").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  if (b.dataset.m) { mult = +b.dataset.m; renderGame(); return; }
+  if (cur.length >= 3) return;
+  if (b.dataset.d) { const [n, m] = b.dataset.d.split(":").map(Number); cur.push({ n, m }); }
+  if (b.dataset.n) { cur.push({ n: +b.dataset.n, m: mult }); mult = 1; }
+  if (navigator.vibrate) navigator.vibrate(15);
+  save(); renderGame();
+});
+$("missRest").onclick = () => { while (cur.length < 3) cur.push({ n: 0, m: 0 }); save(); renderGame(); };
+$("nextBtn").onclick = () => {
+  if (cur.length < 3) return;
+  const before = compute();
+  const { r, ti } = before.seq[before.done];
+  S.turns.push(cur); cur = []; mult = 1; save();
+  const after = compute();
+  const e = after.hist[ti][r];
+  if (e) toast(e.halved ? `${S.teams[ti].name}: halveret til ${e.total}` : `${S.teams[ti].name}: +${e.pts} → ${e.total}`);
+  renderGame();
+};
+function undo() {
+  if (cur.length) cur.pop();
+  else if (S.turns.length) { cur = S.turns.pop(); cur.pop(); }
+  save();
+  renderGame();
+  if (view !== "game") show("game");
+}
+$("undoBtn").onclick = undo;
+$("endUndo").onclick = undo;
+
+function renderEnd(c) {
+  const ranked = S.teams.map((t, ti) => ({ t, ti, v: c.totals[ti] })).sort((a, b) => b.v - a.v);
+  const top = ranked.filter(x => x.v === ranked[0].v);
+  $("winner").innerHTML = `<div class="trophy">🏆</div>
+    <div class="name">${top.map(x => esc(x.t.name)).join(" & ")}</div>
+    <div class="sub">${top.length > 1 ? "Uafgjort med" : "vinder med"} ${ranked[0].v} point</div>`;
+  $("finalScores").innerHTML = scoreCards(c, top[0].ti);
+  $("finalTable").innerHTML = tableHTML(c, -1, -1);
+}
+
+$("menuBtn").onclick = () => show("menu");
+$("resumeBtn").onclick = () => { renderGame(); show("game"); };
+const restart = () => { if (S.turns.length && view === "menu" && !confirm("Start forfra? Pointene nulstilles.")) return;
+  S.turns = []; cur = []; save(); renderGame(); show("game"); };
+$("restartBtn").onclick = restart;
+$("againBtn").onclick = restart;
+const newGame = () => { if (view === "menu" && !confirm("Nyt spil? Det nuværende spil slettes.")) return;
+  S.turns = null; cur = []; save(); renderSetup(); show("setup"); };
+$("newBtn").onclick = newGame;
+$("endNewBtn").onclick = newGame;
+
+let tt;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2200); }
+
+// boot
+$("roundUp").checked = S.roundUp !== false;
+if (S.turns) { renderGame(); if (view !== "end") show("game"); } else { renderSetup(); show("setup"); }
+</script>
+</body>
+</html>
