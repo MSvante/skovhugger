@@ -3,37 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f3f5f2">
+<meta name="theme-color" content="#fbfbfa">
 <title>Skovhugger</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='4' y='34' width='92' height='32' fill='%23f2c230'/><path d='M14 34v12M24 34v8M34 34v8M44 34v8M54 34v14M64 34v8M74 34v8M84 34v8' stroke='%23161613' stroke-width='3'/><path d='M60 20 46 80' stroke='%23c8261d' stroke-width='6'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23fbfbfa'/><text x='50' y='78' font-family='Arial Narrow,Arial' font-weight='700' font-size='78' text-anchor='middle' fill='%23111'>S</text><path d='M4 70 96 36' stroke='%23d3241a' stroke-width='7'/></svg>">
 <style>
-  /* A tommestok (Danish folding ruler) on an overexposed macro ground.
-     Yellow = score you hold. Red = what got chopped. Sharp = your turn. */
+  /* Øksehugget: plain black on white. All the drama is spent on the one
+     moment the game is about: a team misses and its score is chopped. */
   :root {
-    --ground: #f3f5f2; --hi: #ffffff; --ink: #161613; --soft: #6d706b; --hair: #d5d9d3;
-    --rule: #f2c230; --rule-dk: #d9a514; --red: #c8261d; --mango: #f59a23;
+    --bg: #fbfbfa; --ink: #111; --soft: #7a7a78; --hair: #e4e4e2; --cell: #ececea;
+    --red: #d3241a; --green: #2a9d4a; --grey: #cfcfcd;
     --cond: "DIN Condensed", "DIN Alternate", "Roboto Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { background: var(--ground) radial-gradient(130% 900px at 50% 140px, var(--hi) 0%, var(--ground) 60%) no-repeat; min-height: 100%; }
-  body { margin: 0; color: var(--ink); min-height: 100vh;
+  html { background: var(--bg); }
+  body { margin: 0; color: var(--ink); background: var(--bg);
     font: 14px/1.35 -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
-    padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 20px); }
-  main { max-width: 640px; margin: 0 auto; }
-  .cond { font-family: var(--cond); font-stretch: condensed; letter-spacing: .01em; }
+    padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 18px); }
+  main { max-width: 600px; margin: 0 auto; }
+  .cond { font-family: var(--cond); font-stretch: condensed; }
   .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--soft); }
   .hidden { display: none !important; }
-  .sub { color: var(--soft); margin: 2px 0 14px; font-size: 13px; }
+  .sub { color: var(--soft); margin: 4px 0 16px; font-size: 13px; }
 
-  button { font: inherit; color: var(--ink); background: var(--hi); border: 1.5px solid var(--ink);
-    border-radius: 3px; padding: 12px 12px; cursor: pointer; touch-action: manipulation; }
-  button:active:not(:disabled) { background: var(--ink); color: var(--hi); }
+  button { font: inherit; color: var(--ink); background: #fff; border: 0; box-shadow: inset 0 0 0 1.5px var(--ink);
+    border-radius: 3px; padding: 12px; cursor: pointer; touch-action: manipulation; }
   button:disabled { opacity: .3; cursor: default; }
-  .primary { background: var(--ink); color: var(--rule); font-weight: 700; }
-  .primary:active:not(:disabled) { background: var(--rule); color: var(--ink); }
-  .ghost { border-color: var(--hair); color: var(--soft); background: transparent; }
-  .danger { border-color: var(--red); color: var(--red); background: transparent; }
-  .x { border: 0; background: transparent; color: var(--soft); padding: 8px 10px; font-size: 15px; }
+  .primary { background: var(--ink); color: #fff; box-shadow: none; font-weight: 700; }
+  .ghost { box-shadow: inset 0 0 0 1px var(--hair); color: var(--soft); background: transparent; }
+  .danger { box-shadow: inset 0 0 0 1.5px var(--red); color: var(--red); background: transparent; }
+  .x { box-shadow: none; background: transparent; color: var(--soft); padding: 8px 10px; font-size: 15px; }
   .wide { width: 100%; }
   .row { display: flex; gap: 8px; align-items: center; }
   .grow { flex: 1; min-width: 0; }
@@ -42,131 +40,105 @@
   input[type=text] { font: inherit; color: var(--ink); background: transparent; border: 0;
     border-bottom: 1.5px solid var(--hair); border-radius: 0; padding: 9px 2px; width: 100%; min-width: 0; }
   input[type=text]:focus { outline: none; border-bottom-color: var(--ink); }
-  input.teamname { font-family: var(--cond); font-stretch: condensed; font-size: 22px; font-weight: 700; }
+  input.teamname { font-family: var(--cond); font-stretch: condensed; font-size: 24px; font-weight: 700; }
 
   /* setup */
-  .masthead { display: flex; align-items: flex-end; justify-content: space-between; margin: 20px 0 2px; }
-  h1 { font-family: var(--cond); font-stretch: condensed; font-size: 34px; line-height: 1; margin: 0;
-    text-transform: uppercase; letter-spacing: .02em; }
-  .teamblock { border-top: 1.5px solid var(--ink); padding: 8px 0 14px; }
-  .teamblock .lbl { display: block; margin-bottom: 2px; }
+  h1 { font-family: var(--cond); font-stretch: condensed; font-size: 56px; line-height: .9; margin: 26px 0 0; position: relative; display: inline-block; }
+  .teamblock { border-top: 2px solid var(--ink); padding: 8px 0 14px; }
   .addplayer { margin-top: 8px; padding: 8px 10px; font-size: 13px; }
-  .setupfoot { margin-top: 8px; border-top: 1.5px solid var(--ink); padding-top: 12px; }
+  .setupfoot { margin-top: 6px; border-top: 2px solid var(--ink); padding-top: 12px; }
   label.check { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--soft); margin: 4px 0 14px; }
   label.check input { width: 18px; height: 18px; accent-color: var(--ink); }
-  .startbtn { padding: 16px; font-size: 16px; }
+  .startbtn { padding: 17px; font-size: 16px; }
   details { margin-top: 18px; border-top: 1px solid var(--hair); }
   details summary { cursor: pointer; padding: 10px 0; color: var(--soft); font-size: 13px; }
   .rules { color: var(--soft); font-size: 13px; padding-left: 18px; }
   .rules li { margin: 4px 0; }
 
-  /* round strip: the ten cuts of the evening */
-  .topbar { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 6px; }
-  .strip { display: grid; grid-template-columns: repeat(10, 1fr); border: 1.5px solid var(--ink); }
-  .strip span { text-align: center; padding: 5px 0 4px; font-family: var(--cond); font-stretch: condensed;
-    font-size: 14px; font-weight: 700; border-left: 1px solid var(--hair); color: #a7aba4; }
-  .strip span:first-child { border-left: 0; }
-  .strip span.done { color: var(--ink); background: repeating-linear-gradient(90deg, transparent 0 3px, rgba(22,22,19,.06) 3px 4px); }
-  .strip span.now { background: var(--rule); color: var(--ink); }
+  /* game */
+  .play { display: flex; flex-direction: column; min-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 22px); }
+  .topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 4px 0 4px; }
+  .topbar .lbl { text-align: center; }
+  .undo { justify-self: end; width: 44px; height: 44px; padding: 0; box-shadow: none; background: transparent;
+    display: flex; align-items: center; justify-content: center; }
+  .undo svg { width: 26px; height: 26px; }
+  .strip { display: grid; grid-template-columns: repeat(10, 1fr); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  .strip span { text-align: center; padding: 6px 0 5px; font-family: var(--cond); font-stretch: condensed; font-weight: 700;
+    font-size: 15px; color: #b9b9b7; }
+  .strip span.done { color: var(--ink); }
+  .strip span.now { color: var(--red); text-decoration: underline 3px; text-underline-offset: 5px; }
 
-  /* one tap = one turn; the pad sits where the thumb is */
-  .play { display: flex; flex-direction: column; min-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px); }
-  .padarea { margin-top: auto; padding-top: 12px; }
-  .last { display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    border-top: 1px solid var(--hair); margin-bottom: 6px; min-height: 40px; font-size: 13px; color: var(--soft); }
-  .last b { color: var(--ink); } .last .down { color: var(--red); font-weight: 700; }
-  .last .x { color: var(--ink); font-weight: 600; padding: 10px 0 10px 12px; }
-  .who { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-  .who b { font-family: var(--cond); font-stretch: condensed; font-size: 28px; line-height: 1;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .who span { font-size: 12px; color: var(--soft); white-space: nowrap; }
-  .pad { display: grid; gap: 4px; }
-  .pad button { border: 0; border-radius: 2px; padding: 0; font-family: var(--cond); font-stretch: condensed; font-weight: 700; }
-  .pad .seg { background-color: var(--rule); color: var(--ink);
-    background-image: repeating-linear-gradient(90deg, var(--ink) 0 1.2px, transparent 1.2px 9px);
-    background-size: 100% 7px; background-repeat: no-repeat; box-shadow: inset 0 -3px 0 var(--rule-dk);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-  .pad .seg .k { font-family: -apple-system, system-ui, sans-serif; font-weight: 600; font-size: 11px; color: rgba(22,22,19,.6); }
-  .pad .miss { background: var(--hi); color: var(--red); box-shadow: inset 0 0 0 1.5px var(--ink); }
-  .pad button:active { background: var(--ink) !important; color: var(--rule) !important; box-shadow: none; }
-  .marks { grid-template-columns: repeat(6, 1fr); }
-  .marks .big { grid-column: span 1; height: 84px; font-size: 36px; }
-  .marks .miss.big { grid-column: span 3; font-size: 30px; }
-  .marks .small { height: 56px; font-size: 22px; }
-  .marks .small.w2 { grid-column: span 2; }
-  .duo { grid-template-columns: 1fr 1fr; }
-  .duo button { height: 120px; font-size: 40px; }
-  .board { grid-template-columns: repeat(7, 1fr); }
-  .board .seg { height: 52px; font-size: 19px; }
-  .board .seg.on { background: var(--ink); color: var(--rule); }
-  .board .done { grid-column: 1 / -1; height: 64px; font-size: 24px; margin-top: 2px; }
-  .board .done.has { background: var(--ink); color: var(--rule); box-shadow: none; }
-  .tally { min-height: 20px; font-size: 13px; color: var(--soft); margin: 0 0 6px; }
-  .tally b { color: var(--ink); font-family: var(--cond); font-stretch: condensed; font-size: 16px; }
+  .chop { position: relative; height: 172px; margin-top: 12px; overflow: hidden; }
+  .chop .num { position: absolute; left: 0; top: -6px; font-family: var(--cond); font-stretch: condensed; font-weight: 700;
+    font-size: min(160px, 40vw); line-height: 1; }
+  .chop .a { clip-path: polygon(0 0, 100% 0, 100% 36%, 0 66%); }
+  .chop .b { clip-path: polygon(0 66%, 100% 36%, 100% 100%, 0 100%); transform: translate(16px, 26px) rotate(4deg); color: var(--grey); }
+  .chop .slash { position: absolute; left: -12px; right: -12px; top: 84px; height: 3px; background: var(--red); transform: rotate(-11deg); }
+  .chop .res { position: absolute; right: 0; bottom: 4px; text-align: right; font-size: 13px; max-width: 45%; }
+  .chop .res span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chop .res b { font-family: var(--cond); font-stretch: condensed; font-size: 52px; line-height: .9; color: var(--red); display: block; }
+  .chop.anim .slash { animation: slash .22s ease-out both; transform-origin: left; }
+  .chop.anim .b { animation: fall .75s .2s cubic-bezier(.5,0,.75,.35) both; }
+  .chop.anim .res { animation: fade .3s .75s both; }
+  @keyframes slash { from { transform: rotate(-11deg) scaleX(0); } to { transform: rotate(-11deg) scaleX(1); } }
+  @keyframes fall { from { transform: none; color: var(--ink); } to { transform: translate(16px, 26px) rotate(4deg); color: var(--grey); } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
-  /* the rulers */
-  .rulers { margin: 16px 0 0; }
-  .ruler { margin: 0 0 12px; transition: opacity .25s, filter .25s; }
-  .ruler.away .track { filter: blur(.7px) saturate(.7); opacity: .55; }
-  .ruler.away .name { color: var(--soft); }
-  .ruler .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 3px; }
-  .ruler .name { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ruler.here .name { font-weight: 700; }
-  .ruler.here .name::before { content: ""; display: inline-block; width: 7px; height: 7px; background: var(--mango);
-    margin-right: 6px; vertical-align: 1px; }
-  .ruler .val { font-family: var(--cond); font-stretch: condensed; font-weight: 700; font-size: 24px; line-height: 1; }
-  .ruler .delta { font-size: 11px; margin-left: 6px; font-weight: 600; }
-  .up { color: var(--ink); } .down { color: var(--red); }
-  .track { position: relative; height: 30px; background:
-    repeating-linear-gradient(90deg, transparent 0 calc(var(--step) - 1px), rgba(22,22,19,.07) calc(var(--step) - 1px) var(--step)); }
-  .stick, .chop { position: absolute; inset: 0; }
-  .stick { background-color: var(--rule);
-    background-image:
-      repeating-linear-gradient(90deg, var(--ink) 0 1.2px, transparent 1.2px var(--minor)),
-      repeating-linear-gradient(90deg, var(--ink) 0 1.6px, transparent 1.6px var(--major));
-    background-size: 100% 6px, 100% 11px; background-repeat: repeat-x; background-position: 0 0, 0 0;
-    box-shadow: inset 0 -2px 0 var(--rule-dk);
-    clip-path: inset(0 calc(100% - var(--w)) 0 0); transition: clip-path .5s cubic-bezier(.3,.7,.2,1); }
-  .stick i { position: absolute; bottom: 3px; transform: translateX(-50%); font-style: normal;
-    font-family: var(--cond); font-stretch: condensed; font-weight: 700; font-size: 12px; line-height: 1; }
-  .stick i.r { color: var(--red); }
-  .stick b { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(22,22,19,.35); }
-  .stick b::after { content: ""; position: absolute; left: -2.5px; top: 50%; width: 6px; height: 6px; margin-top: 3px;
-    border-radius: 50%; background: #9b8a4a; }
-  .chop { clip-path: inset(0 calc(100% - var(--was)) 0 var(--w)); background:
-    repeating-linear-gradient(135deg, rgba(200,38,29,.18) 0 4px, transparent 4px 8px); border-top: 1.5px dashed var(--red);
-    border-bottom: 1.5px dashed var(--red); }
-  .cut { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--red); left: var(--w);
-    transform: rotate(8deg); }
+  .rows { margin-top: 10px; }
+  .trow { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--hair); }
+  .trow .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .trow .dl { font-size: 11.5px; color: var(--soft); }
+  .trow .dl.r { color: var(--red); }
+  .trow .sc { font-family: var(--cond); font-stretch: condensed; font-weight: 700; font-size: 30px; line-height: 1; width: 62px; text-align: right; }
+  .trow.act .nm { font-weight: 700; }
 
-  /* score log */
-  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--soft); font-weight: 600; margin: 22px 0 4px; }
-  .tablewrap { overflow-x: auto; border-top: 1.5px solid var(--ink); }
+  .padarea { margin-top: auto; padding-top: 14px; }
+  .last { font-size: 12px; color: var(--soft); min-height: 18px; }
+  .last b { color: var(--ink); } .last .r { color: var(--red); font-weight: 700; }
+  .who { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 6px 0 8px; }
+  .who b { font-family: var(--cond); font-stretch: condensed; font-size: 30px; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who span { font-size: 13px; color: var(--soft); white-space: nowrap; font-family: var(--cond); font-stretch: condensed; font-weight: 700; }
+  .keys { display: flex; gap: 5px; }
+  .keys button { flex: 1; height: 72px; font-family: var(--cond); font-stretch: condensed; font-weight: 700; font-size: 32px; padding: 0;
+    background: var(--ink); color: #fff; box-shadow: none; }
+  .keys button.miss { flex: 3; background: #fff; color: var(--red); box-shadow: inset 0 0 0 2px var(--ink); font-size: 30px; }
+  .keys button:active { background: var(--red); color: #fff; }
+  .board { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .board button { height: 46px; padding: 0; font-family: var(--cond); font-stretch: condensed; font-weight: 700; font-size: 18px;
+    background: var(--cell); box-shadow: none; }
+  .board button:active { background: var(--ink); color: #fff; }
+  .board .miss { grid-column: 1 / -1; height: 56px; background: #fff; color: var(--red); box-shadow: inset 0 0 0 2px var(--ink); font-size: 24px; margin-top: 2px; }
+  .dots { display: flex; justify-content: center; gap: 10px; margin-top: 14px; height: 9px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--grey); }
+  .dots i.on { background: var(--green); }
+
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--soft); font-weight: 600; margin: 24px 0 4px; }
+  .tablewrap { overflow-x: auto; border-top: 2px solid var(--ink); }
   table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td { padding: 6px 6px; text-align: right; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+  th, td { padding: 6px; text-align: right; border-bottom: 1px solid var(--hair); white-space: nowrap; }
   th { font-weight: 600; color: var(--soft); max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
   th:first-child, td:first-child { text-align: left; font-family: var(--cond); font-stretch: condensed; font-weight: 700; font-size: 14px; }
   td b { font-family: var(--cond); font-stretch: condensed; font-size: 16px; }
-  td.cur { background: rgba(242,194,48,.35); }
+  td.cur { background: #f1f1ef; }
   td small { display: block; font-size: 10.5px; color: var(--soft); }
   td small.down { color: var(--red); }
 
-  .winner { padding: 26px 0 8px; border-bottom: 1.5px solid var(--ink); margin-bottom: 4px; }
-  .winner .name { font-family: var(--cond); font-stretch: condensed; font-weight: 700; font-size: 46px; line-height: .95; margin: 4px 0; }
+  .winner { padding: 28px 0 10px; }
+  .winner .name { font-family: var(--cond); font-stretch: condensed; font-weight: 700; font-size: 56px; line-height: .92; margin: 4px 0; }
   .winner .sub { margin: 0; }
-  .menuhead { margin: 22px 0 12px; }
-  .toast { position: fixed; left: 14px; right: 14px; top: calc(env(safe-area-inset-top) + 10px);
-    max-width: 612px; margin: 0 auto; background: var(--ink); color: var(--rule); padding: 11px 14px;
-    font-weight: 700; font-size: 14px; opacity: 0; transform: translateY(-8px); transition: opacity .2s, transform .2s; pointer-events: none; }
-  .toast.show { opacity: 1; transform: none; }
+  .menuhead { margin: 22px 0 16px; }
+  .menuhead::after { display: none; }
+  .toast { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 16px); max-width: 568px; margin: 0 auto;
+    background: var(--ink); color: #fff; padding: 12px 14px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 <main>
   <!-- SETUP -->
   <section id="setup" class="hidden">
-    <div class="masthead"><h1>Skovhugger</h1><span class="lbl">Dart · 2–4 hold</span></div>
-    <p class="sub">Ram målet, eller få dine point savet over på midten.</p>
+    <h1>Skovhugger</h1>
+    <p class="sub">Ram målet. Rammer holdet intet, hugges pointene over på midten.</p>
     <div id="teamsEdit"></div>
     <button class="ghost wide" id="addTeam">+ Tilføj hold</button>
     <div class="setupfoot">
@@ -193,15 +165,21 @@
   <section id="game" class="hidden">
     <div class="play">
       <div class="topbar">
-        <button class="x" id="menuBtn" style="padding-left:0">☰ Menu</button>
+        <button class="x" id="menuBtn" style="padding-left:0;justify-self:start">☰ Menu</button>
         <span class="lbl" id="roundPill"></span>
+        <button class="undo" id="undoBtn" aria-label="Fortryd" title="Fortryd">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 3.5v5h5"/></svg>
+        </button>
       </div>
       <div class="strip" id="strip"></div>
-      <div class="rulers" id="scores"></div>
+      <div class="chop hidden" id="chop"></div>
+      <div class="rows" id="rows"></div>
       <div class="padarea">
-        <div class="last"><span id="lastMsg"></span><button class="x" id="undoBtn">↶ Fortryd</button></div>
+        <div class="last" id="lastMsg"></div>
         <div class="who" id="who"></div>
         <div id="padArea"></div>
+        <div class="dots" id="dots"></div>
       </div>
     </div>
     <h2>Runde for runde</h2>
@@ -221,11 +199,11 @@
   <!-- END -->
   <section id="end" class="hidden">
     <div class="winner" id="winner"></div>
-    <div class="rulers" id="finalScores"></div>
+    <div class="rows" id="finalRows"></div>
     <h2>Runde for runde</h2>
     <div class="tablewrap"><table id="finalTable"></table></div>
     <div class="stack" style="margin-top:14px">
-      <button class="ghost wide" id="endUndo">↶ Fortryd sidste tur</button>
+      <button class="ghost wide" id="endUndo">Fortryd sidste pil</button>
       <button class="primary wide" id="againBtn">Spil igen med samme hold</button>
       <button class="wide" id="endNewBtn">Nyt spil</button>
     </div>
@@ -236,40 +214,38 @@
 <script>
 "use strict";
 const ROUNDS = [
-  { key: "15", label: "15", hint: "Kun 15'ere tæller", num: 15 },
-  { key: "16", label: "16", hint: "Kun 16'ere tæller", num: 16 },
-  { key: "D",  label: "Dobbelt", hint: "Enhver dobbelt tæller (inkl. bull 50)", type: "double" },
-  { key: "17", label: "17", hint: "Kun 17'ere tæller", num: 17 },
-  { key: "18", label: "18", hint: "Kun 18'ere tæller", num: 18 },
-  { key: "T",  label: "Tripel", hint: "Enhver tripel tæller", type: "triple" },
-  { key: "19", label: "19", hint: "Kun 19'ere tæller", num: 19 },
-  { key: "20", label: "20", hint: "Kun 20'ere tæller", num: 20 },
-  { key: "41", label: "41", hint: "De 3 pile skal give præcis 41", type: "41" },
-  { key: "B",  label: "Bullseye", hint: "Yderste 25 · inderste 50", type: "bull" },
+  { key: "15", label: "15", num: 15 },
+  { key: "16", label: "16", num: 16 },
+  { key: "D",  label: "Dobbelt", type: "double" },
+  { key: "17", label: "17", num: 17 },
+  { key: "18", label: "18", num: 18 },
+  { key: "T",  label: "Tripel", type: "triple" },
+  { key: "19", label: "19", num: 19 },
+  { key: "20", label: "20", num: 20 },
+  { key: "41", label: "41", type: "41" },
+  { key: "B",  label: "Bullseye", type: "bull" },
 ];
 const STORE = "skovhugger.v1";
 const MIN_TEAMS = 2, MAX_TEAMS = 4, MAX_PLAYERS = 4;
 
-// A dart is {n, m}: n = 1..20 or 25 (bull), m = 1..3 (bull: 1 or 2). Miss = {n:0, m:0}.
+// Saved turns come in three shapes over the app's history:
+//   [17, 0, 34]  points per dart (current)   |  51  a turn total  |  [{n,m}, ...] darts.
 const val = d => d.n * d.m;
-const dartText = d => !d.n ? "–" : d.n === 25 ? (d.m === 2 ? "Bull" : "25") : (["", "", "D", "T"][d.m] + d.n);
-
-function hits(round, d) {
-  if (!d.n) return false;
-  if (round.num) return d.n === round.num;
-  if (round.type === "double") return d.m === 2;
-  if (round.type === "triple") return d.m === 3;
-  if (round.type === "bull") return d.n === 25;
-  return false; // 41 is judged on the whole turn
-}
-function turnPoints(round, darts) {
+function oldDartPoints(round, darts) {
   if (round.type === "41") return darts.length === 3 && darts.reduce((s, d) => s + val(d), 0) === 41 ? 41 : 0;
-  return darts.filter(d => hits(round, d)).reduce((s, d) => s + val(d), 0);
+  const hit = d => d.n && (round.num ? d.n === round.num : round.type === "double" ? d.m === 2
+    : round.type === "triple" ? d.m === 3 : round.type === "bull" ? d.n === 25 : false);
+  return darts.filter(hit).reduce((s, d) => s + val(d), 0);
+}
+function turnValue(t, r) {
+  if (typeof t === "number") return t;
+  if (t.length && typeof t[0] === "object") return oldDartPoints(ROUNDS[r], t);
+  return t.reduce((a, b) => a + b, 0);
 }
 
 // ---------- state ----------
-let cur = [];          // darts for the current player
-let mult = 1;          // multiplier selected on the full keypad
+let cur = [];          // points of the darts thrown so far this turn
+let justDone = false;  // animate the chop only right after it happens
 let S = load() || { teams: defaultTeams(), roundUp: true, turns: null };
 let view = null;
 
@@ -281,34 +257,33 @@ function load() {
   return null;
 }
 
-// Turn order: for each round, each team in order, each of its players.
 function order() {
   const seq = [];
   ROUNDS.forEach((_, r) => S.teams.forEach((t, ti) => t.players.forEach((_, pi) => seq.push({ r, ti, pi }))));
   return seq;
 }
 
-// Replays all turns and returns per-team history.
+// Replays all turns. hist[ti][r] = {pts, halved, total, before, at} where at = turn index that closed it.
 function compute() {
-  const hist = S.teams.map(() => []); // hist[ti][r] = {pts, halved, total, before}
+  const hist = S.teams.map(() => []);
   const totals = S.teams.map(() => 0);
   const roundPts = S.teams.map(() => ROUNDS.map(() => 0));
   const seq = order();
   const done = S.turns.length;
-  // a turn is stored as its points (older saves stored the darts)
-  S.turns.forEach((t, i) => { const { r, ti } = seq[i]; roundPts[ti][r] += typeof t === "number" ? t : turnPoints(ROUNDS[r], t); });
-  // a team's round is closed when its last player's turn is in
+  S.turns.forEach((t, i) => { const { r, ti } = seq[i]; roundPts[ti][r] += turnValue(t, r); });
+  let last = null;
   for (let r = 0; r < ROUNDS.length; r++) {
     S.teams.forEach((t, ti) => {
-      const lastIdx = seq.findIndex(s => s.r === r && s.ti === ti && s.pi === t.players.length - 1);
-      if (lastIdx >= done) return;
+      const at = seq.findIndex(s => s.r === r && s.ti === ti && s.pi === t.players.length - 1);
+      if (at >= done) return;
       const before = totals[ti], pts = roundPts[ti][r];
       const halved = pts === 0;
       totals[ti] = halved ? (S.roundUp ? Math.ceil(before / 2) : Math.floor(before / 2)) : before + pts;
-      hist[ti][r] = { pts, halved, total: totals[ti], before };
+      hist[ti][r] = { pts, halved, total: totals[ti], before, at, ti };
+      if (!last || at > last.at) last = hist[ti][r];
     });
   }
-  return { hist, totals, roundPts, seq, done, finished: done >= seq.length };
+  return { hist, totals, roundPts, seq, done, last, finished: done >= seq.length };
 }
 
 // ---------- rendering ----------
@@ -360,38 +335,25 @@ $("roundUp").onchange = e => { S.roundUp = e.target.checked; save(); };
 $("startBtn").onclick = () => {
   if (S.teams.length < MIN_TEAMS || S.teams.some(t => !t.players.length)) { toast("Mindst 2 hold med 1 spiller hver"); return; }
   S.teams.forEach((t, i) => { t.name = t.name.trim() || `Hold ${i + 1}`; t.players = t.players.map(p => p.trim()); });
-  S.turns = []; cur = []; mult = 1; save(); renderGame(); show("game");
+  S.turns = []; cur = []; save(); renderGame(); show("game");
 };
 
-// Each team's score is a length of yellow folding ruler on one shared scale.
-// A halving saws it in two: the lost half stays as a red hatched ghost.
-function niceScale(max) {
-  for (const m of [100, 150, 200, 300, 400, 500, 600, 800, 1000, 1500, 2000]) if (max * 1.08 <= m) return m;
-  return Math.ceil(max * 1.08 / 1000) * 1000;
-}
-function scoreCards(c, activeTi) {
-  const scale = niceScale(Math.max(...c.totals, ...S.teams.map((_, ti) => {
-    const last = [...c.hist[ti]].reverse().find(Boolean); return last ? last.before : 0; })));
-  const label = scale <= 200 ? 20 : scale <= 600 ? 50 : scale <= 1000 ? 100 : 200;
-  const pct = v => (v / scale * 100).toFixed(3) + "%";
-  const marks = [];
-  for (let v = label; v < scale; v += label)
-    marks.push(`<b style="left:${pct(v)}"></b><i class="${(v / label) % 5 === 0 ? "r" : ""}" style="left:${pct(v)}">${v}</i>`);
-  return S.teams.map((t, ti) => {
-    const last = [...c.hist[ti]].reverse().find(Boolean);
-    const halved = last && last.halved && last.before > 0;
-    let delta = "";
-    if (last) delta = !last.halved ? `<span class="delta up">+${last.pts}</span>`
-      : last.before ? `<span class="delta down">½ fra ${last.before}</span>` : `<span class="delta down">ingen hits</span>`;
-    const w = pct(c.totals[ti]), was = halved ? pct(last.before) : w;
-    const state = activeTi < 0 ? "" : ti === activeTi ? "here" : "away";
-    return `<div class="ruler ${state}">
-      <div class="head"><span class="name">${esc(t.name)}</span><span><span class="val">${c.totals[ti]}</span>${delta}</span></div>
-      <div class="track" style="--w:${w};--was:${was};--step:${pct(label / 2)};--minor:${pct(label / 10)};--major:${pct(label / 2)}">
-        ${halved ? `<div class="chop"></div><div class="cut"></div>` : ""}
-        <div class="stick">${marks.join("")}</div>
-      </div></div>`;
+// Teams ranked, plain rows. activeTi < 0: nobody is throwing.
+function rowsHTML(c, activeTi) {
+  return S.teams.map((t, ti) => ({ t, ti, v: c.totals[ti] })).sort((a, b) => b.v - a.v).map(({ t, ti, v }) => {
+    const e = [...c.hist[ti]].reverse().find(Boolean);
+    const dl = !e ? "" : !e.halved ? `<span class="dl">+${e.pts}</span>`
+      : e.before ? `<span class="dl r">½ fra ${e.before}</span>` : `<span class="dl r">ingen hits</span>`;
+    return `<div class="trow ${ti === activeTi ? "act" : ""}"><span class="nm">${esc(t.name)}</span>${dl}<span class="sc">${v}</span></div>`;
   }).join("");
+}
+
+// The latest closed team-round, if it was a halving, is shown chopped in two.
+function chopHTML(c) {
+  const e = c.last;
+  if (!e || !e.halved || !e.before) return "";
+  return `<span class="num a">${e.before}</span><span class="num b">${e.before}</span><i class="slash"></i>
+    <div class="res"><span>${esc(S.teams[e.ti].name)}</span><b>${e.total}</b></div>`;
 }
 
 function tableHTML(c, curR, curTi) {
@@ -404,7 +366,7 @@ function tableHTML(c, curR, curTi) {
         const partial = isCur || (r === curR && c.roundPts[ti][r]) ? c.roundPts[ti][r] : null;
         return `<td class="${isCur ? "cur" : ""}">${partial !== null ? `<small>+${partial} indtil nu</small>` : ""}</td>`;
       }
-      return `<td><b>${e.total}</b><small class="${e.halved ? "down" : "up"}">${e.halved ? "halveret" : "+" + e.pts}</small></td>`;
+      return `<td><b>${e.total}</b><small class="${e.halved ? "down" : ""}">${e.halved ? "halveret" : "+" + e.pts}</small></td>`;
     }).join("") + `</tr>`;
   });
   return h;
@@ -412,76 +374,82 @@ function tableHTML(c, curR, curTi) {
 
 function renderGame() {
   const c = compute();
-  if (c.finished) { renderEnd(c); show("end"); return; }
+  if (c.finished) { justDone = false; renderEnd(c); show("end"); return; }
   const { r, ti, pi } = c.seq[c.done];
   const round = ROUNDS[r];
   $("roundPill").textContent = `Runde ${r + 1} af ${ROUNDS.length}`;
   $("strip").innerHTML = ROUNDS.map((rd, i) => `<span class="${i < r ? "done" : i === r ? "now" : ""}">${rd.key}</span>`).join("");
-  $("scores").innerHTML = scoreCards(c, ti);
-  $("who").innerHTML = `<b>${esc(pname(ti, pi))}</b><span>${round.label}</span>`;
+  const chop = chopHTML(c);
+  $("chop").innerHTML = chop;
+  $("chop").classList.toggle("hidden", !chop);
+  $("chop").classList.toggle("anim", !!chop && justDone && c.last.at === c.done - 1);
+  justDone = false;
+  $("rows").innerHTML = rowsHTML(c, ti);
   $("undoBtn").disabled = !cur.length && !S.turns.length;
   $("lastMsg").innerHTML = lastText(c);
+  const tally = cur.length ? cur.map(v => v || "–").join(" · ") : round.label;
+  $("who").innerHTML = `<b>${esc(pname(ti, pi))}</b><span>${tally}</span>`;
   renderPad(round);
   $("table").innerHTML = tableHTML(c, r, ti);
 }
 
-// Number rounds and bull: the button IS the turn's result (17, 34, 51 ...). One tap.
-// 41: did it or didn't. Double/triple: tap each one hit, then done (miss is still one tap).
+// One tap = one dart. The green dot is the dart being thrown.
+// 41 is judged on the whole turn, so it is one tap: did it or didn't.
 function renderPad(round) {
   const area = $("padArea");
-  const seg = (pts, k, cls) => `<button class="seg ${cls}" data-p="${pts}">${pts}${k ? `<span class="k">${k}</span>` : ""}</button>`;
-  if (round.num || round.type === "bull") {
-    const unit = round.num || 25, max = round.num ? 9 : 6;
-    let b = `<button class="miss big" data-p="0">Miss</button>`;
-    for (let k = 1; k <= max; k++) b += seg(k * unit, `${k}×${unit}`, k <= 3 ? "big" : max === 6 ? "small w2" : "small");
-    area.innerHTML = `<div class="pad marks">${b}</div>`;
+  const key = (p, txt, cls = "") => `<button class="${cls}" data-p="${p}">${txt}</button>`;
+  let dots = true;
+  if (round.num) {
+    const n = round.num;
+    area.innerHTML = `<div class="keys">${key(0, "Miss", "miss")}${key(n, n)}${key(2 * n, 2 * n)}${key(3 * n, 3 * n)}</div>`;
+  } else if (round.type === "bull") {
+    area.innerHTML = `<div class="keys">${key(0, "Miss", "miss")}${key(25, 25)}${key(50, 50)}</div>`;
   } else if (round.type === "41") {
-    area.innerHTML = `<div class="pad duo"><button class="miss" data-p="0">Ikke 41</button>${seg(41, "", "")}</div>`;
+    dots = false;
+    area.innerHTML = `<div class="keys">${key(0, "Ikke 41", "miss")}<button data-t="41" style="flex:3">41</button></div>`;
   } else {
     const m = round.type === "double" ? 2 : 3, p = m === 2 ? "D" : "T";
-    const sum = cur.reduce((a, b) => a + b, 0);
     let b = "";
-    for (let i = 1; i <= 20; i++) b += `<button class="seg" data-h="${i * m}">${p}${i}</button>`;
-    if (m === 2) b += `<button class="seg" data-h="50">Bull</button>`;
-    else b += `<button class="seg" disabled style="visibility:hidden"></button>`;
-    b += cur.length ? `<button class="done has" data-p="${sum}">Færdig · +${sum}</button>`
-                    : `<button class="done miss" data-p="0">Miss</button>`;
-    area.innerHTML = `<div class="tally">${cur.length ? cur.map(v => `<b>${v === 50 ? "Bull" : p + v / m}</b>`).join(" + ") + ` = <b>${sum}</b>` : "Tryk på hver " + (m === 2 ? "dobbelt" : "tripel") + " der sad"}</div><div class="pad board">${b}</div>`;
+    for (let i = 1; i <= 20; i++) b += key(i * m, p + i);
+    b += m === 2 ? key(50, "Bull") : `<span></span>`;
+    area.innerHTML = `<div class="board">${b}${key(0, "Miss", "miss")}</div>`;
   }
+  $("dots").innerHTML = dots ? [0, 1, 2].map(i => `<i class="${i === cur.length ? "on" : ""}"></i>`).join("") : "";
 }
 
 function lastText(c) {
   if (!c.done) return "";
-  const { r, ti, pi } = c.seq[c.done - 1], t = S.turns[c.done - 1];
-  const pts = typeof t === "number" ? t : turnPoints(ROUNDS[r], t);
+  const { r, ti, pi } = c.seq[c.done - 1];
+  const pts = turnValue(S.turns[c.done - 1], r);
   let m = `${esc(pname(ti, pi))} <b>${pts ? "+" + pts : "miss"}</b>`;
   const e = pi === S.teams[ti].players.length - 1 && c.hist[ti][r];
-  if (e) m += e.halved ? ` · ${esc(S.teams[ti].name)} <span class="down">halveret til ${e.total}</span>`
+  if (e) m += e.halved ? ` · ${esc(S.teams[ti].name)} <span class="r">halveret til ${e.total}</span>`
                        : ` · ${esc(S.teams[ti].name)} <b>${e.total}</b>`;
   return m;
 }
-function commit(pts) {
-  const before = compute();
-  const { r, ti } = before.seq[before.done];
-  S.turns.push(pts); cur = []; save();
-  const after = compute();
-  const e = after.hist[ti][r];
-  if (navigator.vibrate) navigator.vibrate(e && e.halved ? [30, 60, 30] : 15);
+function endTurn(turn) {
+  S.turns.push(turn); cur = []; justDone = true; save();
+  const c = compute();
+  if (navigator.vibrate) navigator.vibrate(c.last && c.last.at === c.done - 1 && c.last.halved ? [30, 60, 30] : 15);
   renderGame();
 }
 $("padArea").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
-  if (b.dataset.p !== undefined) return commit(+b.dataset.p);
-  if (b.dataset.h) {
-    cur.push(+b.dataset.h);
-    if (cur.length >= 3) return commit(cur.reduce((a, v) => a + v, 0));
-    if (navigator.vibrate) navigator.vibrate(10);
-    save(); renderGame();
-  }
+  if (b.dataset.t) return endTurn([41]);
+  if (b.dataset.p === undefined) return;
+  if (ROUNDS[compute().seq[S.turns.length].r].type === "41") return endTurn([0]);
+  cur.push(+b.dataset.p);
+  if (cur.length >= 3) return endTurn(cur);
+  if (navigator.vibrate) navigator.vibrate(8);
+  save(); renderGame();
 });
+// Undo goes back one dart, also into the previous player's turn.
 function undo() {
   if (cur.length) cur.pop();
-  else if (S.turns.length) S.turns.pop();
+  else if (S.turns.length) {
+    const t = S.turns.pop();
+    cur = Array.isArray(t) && typeof t[0] === "number" && t.length === 3 ? t.slice(0, 2) : [];
+  }
   save();
   renderGame();
   if (view !== "game") show("game");
@@ -495,7 +463,7 @@ function renderEnd(c) {
   $("winner").innerHTML = `<div class="lbl">${top.length > 1 ? "Uafgjort" : "Vinder"}</div>
     <div class="name">${top.map(x => esc(x.t.name)).join(" & ")}</div>
     <div class="sub">${ranked[0].v} point efter 10 runder</div>`;
-  $("finalScores").innerHTML = scoreCards(c, top.length > 1 ? -1 : top[0].ti);
+  $("finalRows").innerHTML = rowsHTML(c, top.length > 1 ? -1 : top[0].ti);
   $("finalTable").innerHTML = tableHTML(c, -1, -1);
 }
 
