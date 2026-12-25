@@ -118,6 +118,7 @@
         <li>Bullseye: yderste bull = 25, inderste = 50.</li>
         <li>Rammer <b>ingen</b> på holdet målet, halveres holdets point.</li>
         <li>Flest point efter 10 runder vinder.</li>
+        <li>Op til 4 hold med op til 4 spillere hver.</li>
       </ol>
     </details>
   </section>
@@ -186,6 +187,7 @@ const ROUNDS = [
   { key: "B",  label: "Bullseye", hint: "Yderste 25 · inderste 50", type: "bull" },
 ];
 const STORE = "skovhugger.v1";
+const MAX_TEAMS = 4, MAX_PLAYERS = 4;
 
 // A dart is {n, m}: n = 1..20 or 25 (bull), m = 1..3 (bull: 1 or 2). Miss = {n:0, m:0}.
 const val = d => d.n * d.m;
@@ -270,8 +272,10 @@ function renderSetup() {
           <input type="text" class="grow" data-player="${ti}:${pi}" value="${esc(p)}" placeholder="Spiller ${pi + 1}">
           ${t.players.length > 1 ? `<button class="x" data-rmplayer="${ti}:${pi}" aria-label="Fjern spiller">✕</button>` : ""}
         </div>`).join("")}
-      <button class="ghost" data-addplayer="${ti}">+ Spiller</button>
+      ${t.players.length < MAX_PLAYERS ? `<button class="ghost" data-addplayer="${ti}">+ Spiller</button>` : `<small class="sub">Max ${MAX_PLAYERS} spillere pr. hold</small>`}
     </div>`).join("");
+  $("addTeam").disabled = S.teams.length >= MAX_TEAMS;
+  $("addTeam").textContent = S.teams.length >= MAX_TEAMS ? `Max ${MAX_TEAMS} hold` : "+ Tilføj hold";
 }
 
 $("teamsEdit").addEventListener("input", e => {
@@ -283,11 +287,11 @@ $("teamsEdit").addEventListener("input", e => {
 $("teamsEdit").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.rmteam) S.teams.splice(+b.dataset.rmteam, 1);
-  if (b.dataset.addplayer) S.teams[+b.dataset.addplayer].players.push("");
+  if (b.dataset.addplayer && S.teams[+b.dataset.addplayer].players.length < MAX_PLAYERS) S.teams[+b.dataset.addplayer].players.push("");
   if (b.dataset.rmplayer) { const [ti, pi] = b.dataset.rmplayer.split(":").map(Number); S.teams[ti].players.splice(pi, 1); }
   save(); renderSetup();
 });
-$("addTeam").onclick = () => { S.teams.push({ name: `Hold ${S.teams.length + 1}`, players: [""] }); save(); renderSetup(); };
+$("addTeam").onclick = () => { if (S.teams.length >= MAX_TEAMS) return; S.teams.push({ name: `Hold ${S.teams.length + 1}`, players: [""] }); save(); renderSetup(); };
 $("roundUp").onchange = e => { S.roundUp = e.target.checked; save(); };
 $("startBtn").onclick = () => {
   S.teams.forEach((t, i) => { t.name = t.name.trim() || `Hold ${i + 1}`; t.players = t.players.map(p => p.trim()); });
