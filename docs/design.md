@@ -11,7 +11,8 @@ Most of the time the app is a quiet sheet: black numbers on off-white, thin rule
 - the slash and the new score in the chop animation,
 - `½ fra N` / `ingen hits` in the standings, `halveret` in the table, and `halveret til N` in the last-turn line,
 - the current round in the round strip,
-- the text on the **Miss** key, which is the dart that might lead to a chop.
+- the text on the **Miss** key, which is the dart that might lead to a chop,
+- in the history: blank-turn rates of 15% or more, a player's worst round (most blank turns), "most halvings" in the records, and a final score that ended in a halving.
 
 If you add something red, it should be about halving or about "now". Anything else stays black, grey or green.
 
@@ -25,7 +26,7 @@ If you add something red, it should be about halving or about "now". Anything el
 | `--hair` | `#e4e4e2` | Hairline separators, input underlines |
 | `--cell` | `#ececea` | Keys in the double/triple board |
 | `--red` | `#d3241a` | Halving and "now" (above) |
-| `--green` | `#2a9d4a` | Only the current-dart dot |
+| `--green` | `#2a9d4a` | The current-dart dot, and the ✓ in "Gemt i historikken" |
 | `--grey` | `#cfcfcd` | Inactive dots, the fallen half in the chop, the dashed add-team column |
 | `--cond` | DIN Condensed → DIN Alternate → Roboto Condensed → Arial Narrow → Helvetica Neue | All numbers and headlines |
 
@@ -68,6 +69,7 @@ All on 2026-12-25, in order. Commits are in `main`.
 | 7 | **Øksehugget** chosen and built (`bf9ecf4`), with per-dart input (`Miss n 2n 3n`), three dots with the current dart in green, and the circle-arrow undo icon | User picked concept 3 and specified the keys, the dots and the undo icon |
 | 8 | Always show the throwing team's score, plus its gap to the lead (`969daa8`) | User request |
 | 9 | Setup redesign (`199f3b4`): side-by-side team columns, dashed add-team column, Start at the bottom, rules as the round strip plus a list | User: "do something about the landing page + the teams page" → "just the setup" |
+| 10 | Game history in the cloud: three mockups (**Logbogen** game list, **Tavlen** player board, **Spillerkortet** player card), all three built as one feature. Backend: Cloudflare Worker + D1 | User: "store historical games", with stats across all games from any phone. Supabase was ruled out (both free project slots in use); Cloudflare chosen over a NUC-hosted PocketBase |
 
 Rejected along the way:
 

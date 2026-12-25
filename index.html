@@ -147,6 +147,42 @@
   .winner .sub { margin: 0; }
   .menuhead { margin: 22px 0 16px; }
   .menuhead::after { display: none; }
+  /* history */
+  .shead { position: relative; }
+  .shead .x { position: absolute; top: 0; right: 0; padding: 10px 0 10px 12px; font-size: 14px; }
+  .htop { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 44px; margin-top: 4px; }
+  .htop .back { justify-self: start; padding-left: 0; }
+  .htop .lbl { text-align: center; }
+  .htitle { margin: 4px 0 12px; }
+  .tabs { display: flex; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  .tabs button { flex: 1; box-shadow: none; background: none; border-radius: 0; padding: 7px 0 6px; font-family: var(--cond);
+    font-stretch: condensed; font-weight: 700; font-size: 16px; color: #b9b9b7; }
+  .tabs button.on { color: var(--ink); text-decoration: underline 3px; text-underline-offset: 5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+  .chips button { font-size: 12px; padding: 6px 11px; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--hair); color: var(--soft); background: transparent; }
+  .chips button.on { box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); font-weight: 600; }
+  .g { display: block; width: 100%; text-align: left; box-shadow: none; background: none; border-radius: 0; padding: 10px 0; border-bottom: 1px solid var(--hair); }
+  .g .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--soft); }
+  .g .w { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 2px; }
+  .g .w b, .g .w span { font-family: var(--cond); font-stretch: condensed; font-weight: 700; font-size: 26px; line-height: 1; }
+  .g .w b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .g .rest { font-size: 12px; color: var(--soft); margin-top: 3px; }
+  .r { color: var(--red); }
+  tr[data-card] { cursor: pointer; }
+  .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
+  .kv div { padding: 9px 6px 9px 0; border-bottom: 1px solid var(--hair); min-width: 0; }
+  .kv b { display: block; font-family: var(--cond); font-stretch: condensed; font-weight: 700; font-size: 30px; line-height: 1;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kv span { font-size: 11px; color: var(--soft); }
+  .bars { display: grid; grid-template-columns: repeat(10, 1fr); align-items: end; gap: 3px; height: 80px; margin-top: 10px; }
+  .bars i { background: var(--ink); min-height: 2px; }
+  .bars i.lo { background: var(--red); }
+  .nums { display: grid; grid-template-columns: repeat(10, 1fr); text-align: center; font-family: var(--cond); font-stretch: condensed;
+    font-weight: 700; font-size: 12px; color: var(--soft); margin: 3px 0 4px; }
+  .pcard .mine { height: auto; margin: 8px 0 4px; }
+  .savemsg { font-size: 12px; color: var(--soft); margin: 10px 0 0; min-height: 16px; }
+  .savemsg .ok { color: var(--green); font-weight: 700; }
+  .empty { color: var(--soft); font-size: 13px; padding: 18px 0; }
   .toast { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 16px); max-width: 568px; margin: 0 auto;
     background: var(--ink); color: #fff; padding: 12px 14px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.show { opacity: 1; }
@@ -157,7 +193,7 @@
   <!-- SETUP -->
   <section id="setup" class="hidden">
     <div class="setupscreen">
-      <h1>Skovhugger</h1>
+      <div class="shead"><h1>Skovhugger</h1><button class="x" id="histBtn">Historik ›</button></div>
       <p class="sub">2–4 hold kaster mod samme mål. Rammer et hold intet i runden, hugges pointene over.</p>
       <div class="cols" id="teamsEdit"></div>
       <div class="setupfoot">
@@ -208,6 +244,7 @@
       <button class="primary wide" id="resumeBtn">Fortsæt spillet</button>
       <button class="wide" id="restartBtn">Start forfra med samme hold</button>
       <button class="danger wide" id="newBtn">Nyt spil (nye hold)</button>
+      <button class="ghost wide" id="menuHistBtn">Historik</button>
     </div>
   </section>
 
@@ -215,14 +252,37 @@
   <section id="end" class="hidden">
     <div class="winner" id="winner"></div>
     <div class="rows" id="finalRows"></div>
+    <p class="savemsg" id="saveMsg"></p>
     <h2>Runde for runde</h2>
     <div class="tablewrap"><table id="finalTable"></table></div>
     <div class="stack" style="margin-top:14px">
       <button class="ghost wide" id="endUndo">Fortryd sidste pil</button>
       <button class="primary wide" id="againBtn">Spil igen med samme hold</button>
       <button class="wide" id="endNewBtn">Nyt spil</button>
+      <button class="ghost wide" id="endHistBtn">Historik</button>
     </div>
   </section>
+
+  <!-- HISTORY: list of games (Logbogen) and the player board (Tavlen) -->
+  <section id="history" class="hidden">
+    <div class="htop"><button class="x back" data-back="1">‹ Tilbage</button><span class="lbl" id="histMeta"></span><span></span></div>
+    <h1 class="htitle" id="histTitle">Logbogen</h1>
+    <div class="tabs" id="histTabs"><button data-tab="games">Spil</button><button data-tab="players">Spillere</button></div>
+    <div id="histBody"></div>
+  </section>
+
+  <!-- ONE OLD GAME -->
+  <section id="hgame" class="hidden">
+    <div class="htop"><button class="x back" data-back="1">‹ Tilbage</button><span class="lbl" id="hgMeta"></span><span></span></div>
+    <div id="hgBody"></div>
+  </section>
+
+  <!-- ONE PLAYER (Spillerkortet) -->
+  <section id="player" class="hidden">
+    <div class="htop"><button class="x back" data-back="1">‹ Tilbage</button><span class="lbl">Spiller</span><span></span></div>
+    <div id="pBody" class="pcard"></div>
+  </section>
+  <datalist id="plNames"></datalist><datalist id="tmNames"></datalist>
 </main>
 <div class="toast" id="toast"></div>
 
@@ -272,28 +332,28 @@ function load() {
   return null;
 }
 
-function order() {
+function order(g = S) {
   const seq = [];
-  ROUNDS.forEach((_, r) => S.teams.forEach((t, ti) => t.players.forEach((_, pi) => seq.push({ r, ti, pi }))));
+  ROUNDS.forEach((_, r) => g.teams.forEach((t, ti) => t.players.forEach((_, pi) => seq.push({ r, ti, pi }))));
   return seq;
 }
 
 // Replays all turns. hist[ti][r] = {pts, halved, total, before, at} where at = turn index that closed it.
-function compute() {
-  const hist = S.teams.map(() => []);
-  const totals = S.teams.map(() => 0);
-  const roundPts = S.teams.map(() => ROUNDS.map(() => 0));
-  const seq = order();
-  const done = S.turns.length;
-  S.turns.forEach((t, i) => { const { r, ti } = seq[i]; roundPts[ti][r] += turnValue(t, r); });
+function compute(g = S) {
+  const hist = g.teams.map(() => []);
+  const totals = g.teams.map(() => 0);
+  const roundPts = g.teams.map(() => ROUNDS.map(() => 0));
+  const seq = order(g);
+  const done = g.turns.length;
+  g.turns.forEach((t, i) => { const { r, ti } = seq[i]; roundPts[ti][r] += turnValue(t, r); });
   let last = null;
   for (let r = 0; r < ROUNDS.length; r++) {
-    S.teams.forEach((t, ti) => {
+    g.teams.forEach((t, ti) => {
       const at = seq.findIndex(s => s.r === r && s.ti === ti && s.pi === t.players.length - 1);
       if (at >= done) return;
       const before = totals[ti], pts = roundPts[ti][r];
       const halved = pts === 0;
-      totals[ti] = halved ? (S.roundUp ? Math.ceil(before / 2) : Math.floor(before / 2)) : before + pts;
+      totals[ti] = halved ? (g.roundUp ? Math.ceil(before / 2) : Math.floor(before / 2)) : before + pts;
       hist[ti][r] = { pts, halved, total: totals[ti], before, at, ti };
       if (!last || at > last.at) last = hist[ti][r];
     });
@@ -307,7 +367,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const pname = (ti, pi) => S.teams[ti].players[pi] || `Spiller ${pi + 1}`;
 
 function show(id) {
-  ["setup", "game", "menu", "end"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+  ["setup", "game", "menu", "end", "history", "hgame", "player"].forEach(s => $(s).classList.toggle("hidden", s !== id));
   view = id;
   window.scrollTo(0, 0);
 }
@@ -320,9 +380,9 @@ function renderSetup() {
     <div class="col">
       <div class="colhead"><span class="lbl">Hold ${ti + 1}</span>
         ${n > MIN_TEAMS ? `<button class="x" data-rmteam="${ti}" aria-label="Fjern hold">✕</button>` : ""}</div>
-      <input type="text" class="teamname" data-team="${ti}" value="${esc(t.name)}" placeholder="Holdnavn">
+      <input type="text" class="teamname" list="tmNames" autocomplete="off" data-team="${ti}" value="${esc(t.name)}" placeholder="Holdnavn">
       ${t.players.map((p, pi) => `
-          <input type="text" class="pl" data-player="${ti}:${pi}" value="${esc(p)}" placeholder="Spiller ${pi + 1}">`).join("")}
+          <input type="text" class="pl" list="plNames" autocomplete="off" data-player="${ti}:${pi}" value="${esc(p)}" placeholder="Spiller ${pi + 1}">`).join("")}
       <div class="pm">
         ${t.players.length < MAX_PLAYERS ? `<button class="addp" data-addplayer="${ti}">+ spiller</button>` : `<span class="max">Max ${MAX_PLAYERS}</span>`}
         ${t.players.length > 1 ? `<button class="addp rm" data-rmplayer="${ti}:${t.players.length - 1}" aria-label="Fjern sidste spiller">−</button>` : ""}
@@ -348,12 +408,12 @@ $("roundUp").onchange = e => { S.roundUp = e.target.checked; save(); };
 $("startBtn").onclick = () => {
   if (S.teams.length < MIN_TEAMS || S.teams.some(t => !t.players.length)) { toast("Mindst 2 hold med 1 spiller hver"); return; }
   S.teams.forEach((t, i) => { t.name = t.name.trim() || `Hold ${i + 1}`; t.players = t.players.map(p => p.trim()); });
-  S.turns = []; cur = []; save(); renderGame(); show("game");
+  S.turns = []; cur = []; newGameId(); save(); renderGame(); show("game");
 };
 
 // Teams ranked, plain rows. activeTi < 0: nobody is throwing.
-function rowsHTML(c, activeTi) {
-  return S.teams.map((t, ti) => ({ t, ti, v: c.totals[ti] })).sort((a, b) => b.v - a.v).map(({ t, ti, v }) => {
+function rowsHTML(c, activeTi, g = S) {
+  return g.teams.map((t, ti) => ({ t, ti, v: c.totals[ti] })).sort((a, b) => b.v - a.v).map(({ t, ti, v }) => {
     const e = [...c.hist[ti]].reverse().find(Boolean);
     const dl = !e ? "" : !e.halved ? `<span class="dl">+${e.pts}</span>`
       : e.before ? `<span class="dl r">½ fra ${e.before}</span>` : `<span class="dl r">ingen hits</span>`;
@@ -389,10 +449,10 @@ function playChop(html) {
   }, 2100);
 }
 
-function tableHTML(c, curR, curTi) {
-  let h = `<tr><th>Runde</th>${S.teams.map(t => `<th>${esc(t.name)}</th>`).join("")}</tr>`;
+function tableHTML(c, curR, curTi, g = S) {
+  let h = `<tr><th>Runde</th>${g.teams.map(t => `<th>${esc(t.name)}</th>`).join("")}</tr>`;
   ROUNDS.forEach((rd, r) => {
-    h += `<tr><td>${rd.label}</td>` + S.teams.map((_, ti) => {
+    h += `<tr><td>${rd.label}</td>` + g.teams.map((_, ti) => {
       const e = c.hist[ti][r];
       const isCur = r === curR && ti === curTi;
       if (!e) {
@@ -497,12 +557,13 @@ function renderEnd(c) {
     <div class="sub">${ranked[0].v} point efter 10 runder</div>`;
   $("finalRows").innerHTML = rowsHTML(c, top.length > 1 ? -1 : top[0].ti);
   $("finalTable").innerHTML = tableHTML(c, -1, -1);
+  recordGame();
 }
 
 $("menuBtn").onclick = () => show("menu");
 $("resumeBtn").onclick = () => { renderGame(); show("game"); };
 const restart = () => { if (S.turns.length && view === "menu" && !confirm("Start forfra? Pointene nulstilles.")) return;
-  S.turns = []; cur = []; save(); renderGame(); show("game"); };
+  S.turns = []; cur = []; newGameId(); save(); renderGame(); show("game"); };
 $("restartBtn").onclick = restart;
 $("againBtn").onclick = restart;
 const newGame = () => { if (view === "menu" && !confirm("Nyt spil? Det nuværende spil slettes.")) return;
@@ -513,11 +574,285 @@ $("endNewBtn").onclick = newGame;
 let tt;
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2200); }
 
+// ---------- history: finished games in the cloud (worker/ in this repo) ----------
+// A finished game goes into a local outbox first and is sent from there, so a game played
+// offline is sent on a later visit. Stats are computed here from the full game records.
+const API = localStorage.getItem("skovhugger.api") || "https://skovhugger-api.skovhugger-api.workers.dev";
+const OUTBOX = "skovhugger.outbox", HCACHE = "skovhugger.history";
+const rid = (n = 16) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+// Each game gets a random id and a secret key at Start. Only this phone knows the key,
+// so only it can replace the stored game (after "Fortryd sidste pil" on the end screen).
+function newGameId() { S.gid = rid(); S.gkey = rid(24); S.sentSig = null; S.finishedAt = null; }
+
+function recordGame() {
+  if (!S.gid) newGameId();
+  const sig = JSON.stringify([S.teams, S.roundUp, S.turns]);
+  if (S.sentSig !== sig) {
+    S.finishedAt = S.finishedAt || new Date().toISOString();
+    S.sentSig = sig; save();
+    const box = readJSON(OUTBOX, {});
+    box[S.gid] = { key: S.gkey, game: { teams: S.teams, roundUp: S.roundUp !== false, turns: S.turns, finishedAt: S.finishedAt } };
+    writeJSON(OUTBOX, box);
+  }
+  setSave(readJSON(OUTBOX, {})[S.gid] ? "queued" : "saved");
+  flush();
+}
+
+let flushing = false, flushAgain = false;
+async function flush() {
+  if (flushing) { flushAgain = true; return; }
+  flushing = true;
+  try {
+    for (const [id, item] of Object.entries(readJSON(OUTBOX, {}))) {
+      if (id === S.gid) setSave("sending");
+      let st = 0;
+      try { st = (await fetch(`${API}/games/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) })).status; } catch {}
+      const ok = st >= 200 && st < 300, dead = st >= 400 && st < 500 && st !== 408 && st !== 429;
+      if (ok || dead) {
+        const b = readJSON(OUTBOX, {});   // drop it, unless it was replaced while sending
+        if (b[id] && JSON.stringify(b[id]) === JSON.stringify(item)) { delete b[id]; writeJSON(OUTBOX, b); }
+        if (ok) { const c = readJSON(HCACHE, { games: [] }); c.games = c.games.filter(g => g.id !== id);
+          c.games.unshift({ id, finishedAt: item.game.finishedAt, game: item.game }); writeJSON(HCACHE, c); }
+      }
+      if (id === S.gid) setSave(ok ? "saved" : dead ? "rejected" : "queued");
+    }
+  } finally {
+    flushing = false;
+    if (flushAgain) { flushAgain = false; flush(); }
+  }
+}
+
+function setSave(st) {
+  $("saveMsg").innerHTML = {
+    sending: "Gemmer i historikken…",
+    saved: `<span class="ok">✓</span> Gemt i historikken`,
+    queued: "Ikke gemt endnu. Prøver igen, når der er net.",
+    rejected: `<span class="r">Kunne ikke gemmes</span> (afvist af serveren)`,
+  }[st] || "";
+}
+
+// All games: the server's list (or the cached copy when offline) plus anything still in the outbox.
+let H = null;
+async function loadHistory() {
+  let games = null;
+  try { const r = await fetch(`${API}/games`, { cache: "no-store" }); if (r.ok) games = (await r.json()).games; } catch {}
+  const offline = !Array.isArray(games);
+  if (offline) games = readJSON(HCACHE, { games: [] }).games || [];
+  else writeJSON(HCACHE, { games, at: Date.now() });
+  const byId = new Map(games.map(g => [g.id, g]));
+  for (const [id, it] of Object.entries(readJSON(OUTBOX, {}))) byId.set(id, { id, finishedAt: it.game.finishedAt, game: it.game, pending: true });
+  H = { infos: [...byId.values()].map(gameInfo).filter(Boolean).sort((a, b) => b.at - a.at), offline };
+  refreshNames();
+  return H;
+}
+
+function gameInfo(rec) {
+  try {
+    const g = rec.game, c = compute(g);
+    if (!c.finished) return null;
+    const max = Math.max(...c.totals);
+    const top = c.totals.map((v, i) => v === max ? i : -1).filter(i => i >= 0);
+    const halvings = c.hist.flat().filter(e => e && e.halved).length;
+    return { id: rec.id, g, c, at: new Date(rec.finishedAt || g.finishedAt).getTime() || 0, top, halvings, pending: !!rec.pending };
+  } catch { return null; }
+}
+
+// Players are matched by name, case and spaces ignored. Unnamed players ("Spiller 2") are left out.
+const pkey = n => String(n || "").trim().toLowerCase();
+const R41 = ROUNDS.findIndex(r => r.type === "41");
+function stats(infos) {
+  const P = new Map(), rec = { team: null, turn: null, halv: null };
+  const newP = key => ({ key, name: "", games: 0, wins: 0, run: 0, streak: 0, turns: 0, pts: 0, blank: 0, hit41: 0,
+    best: { v: -1, r: 0 }, round: ROUNDS.map(() => ({ n: 0, pts: 0, blank: 0 })), mates: new Map() });
+  for (const I of [...infos].sort((a, b) => a.at - b.at)) {
+    const { g, c } = I, seq = order(g), sole = I.top.length === 1 ? I.top[0] : -1, seen = new Set();
+    g.teams.forEach((t, ti) => {
+      if (!rec.team || c.totals[ti] > rec.team.v) rec.team = { v: c.totals[ti], name: t.name, at: I.at };
+      const named = t.players.map(pkey).filter(Boolean);
+      t.players.forEach(p => {
+        const k = pkey(p); if (!k || seen.has(k)) return; seen.add(k);
+        if (!P.has(k)) P.set(k, newP(k));
+        const s = P.get(k), won = ti === sole;
+        s.name = p.trim(); s.games++; if (won) s.wins++;
+        s.run = won ? s.run + 1 : 0; s.streak = Math.max(s.streak, s.run);
+        named.forEach(k2 => { if (k2 === k) return; const m = s.mates.get(k2) || { games: 0, wins: 0 };
+          m.games++; if (won) m.wins++; s.mates.set(k2, m); });
+      });
+    });
+    if (!rec.halv || I.halvings > rec.halv.v) rec.halv = { v: I.halvings, at: I.at };
+    g.turns.forEach((t, i) => {
+      const { r, ti, pi } = seq[i], v = turnValue(t, r), name = g.teams[ti].players[pi], s = P.get(pkey(name));
+      if (!rec.turn || v > rec.turn.v) rec.turn = { v, name: String(name || "").trim() || g.teams[ti].name, r, at: I.at };
+      if (!s) return;
+      s.turns++; s.pts += v; if (!v) s.blank++; if (r === R41 && v === 41) s.hit41++;
+      const rr = s.round[r]; rr.n++; rr.pts += v; if (!v) rr.blank++;
+      if (v > s.best.v) s.best = { v, r };
+    });
+  }
+  const avg = s => s.turns ? s.pts / s.turns : 0;
+  return { players: [...P.values()].sort((a, b) => b.wins - a.wins || avg(b) - avg(a)), P, rec, avg };
+}
+
+// The setup inputs suggest names from earlier games, so "Bent" stays one person in the stats.
+function refreshNames() {
+  if (!H) return;
+  const pl = new Map(), tm = new Map();
+  for (const I of [...H.infos].reverse()) I.g.teams.forEach(t => {
+    if (t.name.trim()) tm.set(pkey(t.name), t.name.trim());
+    t.players.forEach(p => { if (p.trim()) pl.set(pkey(p), p.trim()); });
+  });
+  $("plNames").innerHTML = [...pl.values()].map(n => `<option value="${esc(n)}">`).join("");
+  $("tmNames").innerHTML = [...tm.values()].map(n => `<option value="${esc(n)}">`).join("");
+}
+
+// ---------- history screens ----------
+const fmt1 = x => x.toFixed(1).replace(".", ",");
+const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+function fmtDate(t) {
+  const d = new Date(t), now = new Date();
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 864e5);
+  const hm = d.toLocaleTimeString("da-DK", { hour: "2-digit", minute: "2-digit" });
+  if (diff === 0) return `I dag ${hm}`;
+  if (diff === 1) return `I går ${hm}`;
+  return d.toLocaleDateString("da-DK", { day: "numeric", month: "short", ...(d.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
+}
+const RANGES = [["all", "Altid", Infinity], ["30d", "30 dage", 30 * 864e5], ["tonight", "I aften", 12 * 36e5]];
+let hTab = "games", hRange = "all", hOnly = null;   // hOnly: a player key that filters the game list
+const navStack = [];
+function go(id) { if (view !== id) navStack.push(view); show(id); }
+function back() { const v = navStack.pop() || "setup"; if (v === "game") renderGame(); show(v); }
+document.addEventListener("click", e => { if (e.target.closest("[data-back]")) back(); });
+
+async function openHistory(opts = {}) {
+  if (opts.tab) hTab = opts.tab;
+  if ("only" in opts) hOnly = opts.only;
+  go("history");
+  if (!H) renderHistory();
+  await loadHistory();
+  if (view === "history") renderHistory();
+}
+
+function renderHistory() {
+  $("histTitle").textContent = hTab === "games" ? "Logbogen" : "Tavlen";
+  [...$("histTabs").children].forEach(b => b.classList.toggle("on", b.dataset.tab === hTab));
+  if (!H) { $("histMeta").textContent = ""; $("histBody").innerHTML = `<p class="empty">Henter…</p>`; return; }
+  const n = H.infos.length;
+  $("histMeta").textContent = `${n} spil${H.offline ? " · offline" : ""}`;
+  if (!n) { $("histBody").innerHTML = `<p class="empty">Ingen spil endnu. Når et spil er færdigt, gemmes det her.</p>`; return; }
+  $("histBody").innerHTML = hTab === "games" ? gamesHTML() : boardHTML();
+}
+
+function gamesHTML() {
+  let list = H.infos, head = "";
+  if (hOnly) {
+    list = list.filter(I => I.g.teams.some(t => t.players.some(p => pkey(p) === hOnly)));
+    const s = stats(H.infos).P.get(hOnly);
+    head = `<div class="chips"><button class="on" data-only="">Kun ${esc(s ? s.name : hOnly)} ✕</button></div>`;
+  }
+  return head + list.map(I => {
+    const ranked = I.g.teams.map((t, ti) => ({ t, ti, v: I.c.totals[ti] })).sort((a, b) => b.v - a.v);
+    const tie = I.top.length > 1;
+    const win = tie ? "Lige: " + ranked.slice(0, I.top.length).map(x => esc(x.t.name)).join(" & ") : esc(ranked[0].t.name);
+    const chopped = ti => { const e = I.c.hist[ti][ROUNDS.length - 1]; return e && e.halved; };
+    const rest = ranked.slice(I.top.length).map(x => `${esc(x.t.name)} <span class="${chopped(x.ti) ? "r" : ""}">${x.v}</span>`).join(" · ");
+    return `<button class="g" data-game="${esc(I.id)}">
+      <div class="meta"><span>${fmtDate(I.at)} · ${I.g.teams.length} hold${I.pending ? " · ikke sendt endnu" : ""}</span>
+        <span>${I.halvings} ${I.halvings === 1 ? "halvering" : "halveringer"}</span></div>
+      <div class="w"><b>${win}</b><span>${ranked[0].v}</span></div>
+      ${rest ? `<div class="rest">${rest}</div>` : ""}</button>`;
+  }).join("");
+}
+
+function boardHTML() {
+  const span = RANGES.find(r => r[0] === hRange)[2];
+  const infos = H.infos.filter(I => Date.now() - I.at <= span);
+  const st = stats(infos);
+  const chips = `<div class="chips">${RANGES.map(([k, l]) => `<button class="${k === hRange ? "on" : ""}" data-range="${k}">${l}</button>`).join("")}</div>`;
+  if (!st.players.length) return chips + `<p class="empty">Ingen spil med navngivne spillere i perioden.</p>`;
+  const rows = st.players.map(s => `<tr data-card="${esc(s.key)}"><td>${esc(s.name)}</td><td>${s.games}</td><td><b>${s.wins}</b></td>
+    <td>${fmt1(st.avg(s))}</td><td class="${s.blank / s.turns >= .15 ? "r" : ""}">${pct(s.blank, s.turns)}</td></tr>`).join("");
+  const r = st.rec;
+  return chips + `<div class="tablewrap"><table><tr><th></th><th>Spil</th><th>Sejre</th><th>Snit/tur</th><th>Blanke</th></tr>${rows}</table></div>
+    <p class="sub" style="margin-top:6px">Tryk på et navn. Uafgjort tæller ikke som sejr. Spillere uden navn er ikke med.</p>
+    <h2>Rekorder</h2>
+    <div class="kv">
+      <div><b>${r.team.v}</b><span>Højeste hold<br>${esc(r.team.name)}, ${fmtDate(r.team.at)}</span></div>
+      <div><b>${r.turn.v}</b><span>Bedste tur<br>${esc(r.turn.name)}, ${ROUNDS[r.turn.r].label}</span></div>
+      <div><b class="r">${r.halv.v}</b><span>Flest halveringer<br>i ét spil</span></div>
+    </div>`;
+}
+
+$("histTabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (!b) return; hTab = b.dataset.tab; renderHistory(); };
+$("histBody").onclick = e => {
+  const t = e.target.closest("[data-game],[data-range],[data-card],[data-only]"); if (!t) return;
+  if (t.dataset.game) openGame(t.dataset.game);
+  else if (t.dataset.range) { hRange = t.dataset.range; renderHistory(); }
+  else if (t.dataset.card) openPlayer(t.dataset.card);
+  else { hOnly = null; renderHistory(); }
+};
+
+function openGame(id) {
+  const I = H.infos.find(x => x.id === id); if (!I) return;
+  const { g, c, top } = I, tie = top.length > 1;
+  $("hgMeta").textContent = fmtDate(I.at);
+  $("hgBody").innerHTML = `<div class="winner" style="padding-top:8px"><div class="lbl">${tie ? "Uafgjort" : "Vinder"}</div>
+      <div class="name">${top.map(ti => esc(g.teams[ti].name)).join(" & ")}</div>
+      <div class="sub">${c.totals[top[0]]} point · ${I.halvings} ${I.halvings === 1 ? "halvering" : "halveringer"}</div></div>
+    <div class="rows">${rowsHTML(c, tie ? -1 : top[0], g)}</div>
+    <h2>Runde for runde</h2><div class="tablewrap"><table>${tableHTML(c, -1, -1, g)}</table></div>
+    <h2>Holdene</h2>
+    ${g.teams.map(t => `<div class="trow"><span class="nm"><b>${esc(t.name)}</b></span></div>
+      <div class="chips">${t.players.map((p, pi) => pkey(p) ? `<button data-card="${esc(pkey(p))}">${esc(p.trim())}</button>`
+        : `<button disabled>Spiller ${pi + 1}</button>`).join("")}</div>`).join("")}`;
+  go("hgame");
+}
+$("hgBody").onclick = e => { const b = e.target.closest("[data-card]"); if (b) openPlayer(b.dataset.card); };
+
+function openPlayer(key) {
+  const st = stats(H.infos), s = st.P.get(key); if (!s) return;
+  const avgs = s.round.map(r => r.n ? r.pts / r.n : 0), max = Math.max(...avgs, 1);
+  const rates = s.round.map(r => r.n ? r.blank / r.n : 0), worst = Math.max(...rates);
+  const lo = worst > 0 ? rates.indexOf(worst) : -1;
+  let mate = null;
+  for (const [k, m] of s.mates) if (!mate || m.wins / m.games > mate.m.wins / mate.m.games || (m.wins / m.games === mate.m.wins / mate.m.games && m.games > mate.m.games)) mate = { k, m };
+  $("pBody").innerHTML = `
+    <div class="mine"><span class="big">${Math.round(st.avg(s))}</span><span class="side"><b>${esc(s.name)}</b>
+      <span>point i snit per tur<br>${s.games} spil · ${s.wins} ${s.wins === 1 ? "sejr" : "sejre"}</span></span></div>
+    <h2>Snit per runde</h2>
+    <div class="bars">${avgs.map((a, r) => `<i class="${r === lo ? "lo" : ""}" style="height:${Math.round(100 * a / max)}%"></i>`).join("")}</div>
+    <div class="nums">${avgs.map((a, r) => `<span class="${r === lo ? "r" : ""}">${Math.round(a)}</span>`).join("")}</div>
+    <div class="strip">${ROUNDS.map(r => `<span class="done">${r.key}</span>`).join("")}</div>
+    <p class="sub" style="margin-top:6px">${lo >= 0 ? `Rødt: runden hvor ${esc(s.name)} oftest går blank (${pct(s.round[lo].blank, s.round[lo].n)}).` : "Aldrig en blank tur."}</p>
+    <h2>Tal</h2>
+    <div class="kv">
+      <div><b>${pct(s.hit41, s.round[R41].n)}</b><span>rammer 41</span></div>
+      <div><b>${Math.max(s.best.v, 0)}</b><span>bedste tur (${ROUNDS[s.best.r].label})</span></div>
+      <div><b class="r">${pct(s.blank, s.turns)}</b><span>blanke ture</span></div>
+      <div><b>${pct(s.wins, s.games)}</b><span>sejre</span></div>
+      <div><b>${mate ? esc(st.P.get(mate.k).name) : "–"}</b><span>bedste makker${mate ? ` (${mate.m.wins} af ${mate.m.games})` : ""}</span></div>
+      <div><b>${s.streak}</b><span>flest sejre i træk</span></div>
+    </div>
+    <button class="wide" style="margin-top:16px" data-pgames="${esc(key)}">${esc(s.name)}${/[sxz]$/i.test(s.name) ? "'" : "s"} ${s.games} spil</button>`;
+  go("player");
+}
+$("pBody").onclick = e => { const b = e.target.closest("[data-pgames]"); if (b) { hTab = "games"; hOnly = b.dataset.pgames; go("history"); renderHistory(); } };
+
+$("histBtn").onclick = () => openHistory({ only: null });
+$("menuHistBtn").onclick = () => openHistory({ only: null });
+$("endHistBtn").onclick = () => openHistory({ only: null });
+window.addEventListener("online", flush);
+
 // boot
 while (S.teams.length < MIN_TEAMS) S.teams.push({ name: `Hold ${S.teams.length + 1}`, players: [""] });
 S.teams.forEach(t => { if (!t.players.length) t.players.push(""); });
 $("roundUp").checked = S.roundUp !== false;
 if (S.turns) { renderGame(); if (view !== "end") show("game"); } else { renderSetup(); show("setup"); }
+flush();          // send games finished offline
+loadHistory();   // background: fills the name suggestions at setup
 </script>
 </body>
 </html>

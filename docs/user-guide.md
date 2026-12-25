@@ -94,15 +94,27 @@ Team and player names can only be changed on the setup screen, not during a game
 - **Vinder** (winner) or **Uafgjort** (draw), the winning team's name, and its score.
 - Final standings.
 - **Runde for runde**: a table with each team's total after every round. Each cell also shows that round's points or `halveret` (halved).
-- Buttons: **Fortryd sidste pil** (undo the last dart), **Spil igen med samme hold** (play again with the same teams), **Nyt spil** (new game).
+- **✓ Gemt i historikken**: the game has been saved to the shared history. Without a connection it says *Ikke gemt endnu* and is sent the next time the app is opened online.
+- Buttons: **Fortryd sidste pil** (undo the last dart), **Spil igen med samme hold** (play again with the same teams), **Nyt spil** (new game), **Historik**.
 
 The same round-by-round table is also available during the game: scroll down below the keys. A cell for a round that is under way shows `+N indtil nu` (N points so far).
+
+## 6. Historik
+
+Open it from **Historik ›** on the setup screen, from the menu or from the end screen. It holds every finished game from every phone.
+
+- **Spil** (Logbogen): all games, newest first. Tap one to see its round-by-round table and who played.
+- **Spillere** (Tavlen): one row per player with games, wins, average per turn and blank turns, plus records. Filter by **Altid**, **30 dage** or **I aften** (last 12 hours).
+- Tap a player for their card: average per turn, average per round (the red bar is the round they most often miss completely), 41 hit rate, best turn, best teammate and longest winning run.
+
+Players are matched by **name**, so type a name the same way every time. The name fields at setup suggest names from earlier games. Players left as "Spiller 2" are not counted. A draw is not a win.
 
 ## Saving and privacy
 
 - The game is saved in your browser after **every tap**, mid-turn darts included. Reloading, locking the phone or closing the tab returns you to exactly where you were.
 - Saving is **per browser on one device**. The game does not sync between phones, and a different browser on the same phone starts fresh.
-- Nothing leaves your phone. The app has no server, no account and no tracking.
+- A game in progress stays on your phone. When a game is **finished**, its teams, player names and scores are sent to the history server. **The history is readable by anyone who knows its address**, so use first names or nicknames.
+- There are no accounts and no tracking.
 - Clearing the browser's website data for the site deletes the saved game.
 
 ## Troubleshooting
@@ -119,4 +131,4 @@ The same round-by-round table is also available during the game: scroll down bel
 
 - **Not an installable offline app.** It has no service worker or web app manifest. The page loads quickly and keeps working once loaded, but it needs to be opened online.
 - **One device keeps score.** There is no shared or live game across phones.
-- **No per-player statistics.** Darts are stored per player, but the app doesn't show averages or a leaderboard.
+- **Games can't be deleted from the app.** Ask the owner to remove a test game from the database.

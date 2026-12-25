@@ -27,8 +27,9 @@ The full rules, with edge cases and a worked example, are in [docs/rules.md](doc
 3. **Fix mistakes.** The ↺ button in the top right undoes one dart at a time. It can step back into the previous player's turn.
 4. **Halving.** When a team misses a whole round, its old score is shown being chopped in two, and the new score appears in red.
 5. **End.** After the bull round you get the winner, the final standings and a round-by-round table. From there you can play again with the same teams.
+6. **History.** Every finished game is saved to a shared history, from any phone. **Historik** shows all games, a player board and a card per player.
 
-The game is saved on the phone. You can lock the screen, reload or close the tab without losing it.
+The game in progress is saved on the phone. You can lock the screen, reload or close the tab without losing it.
 
 A screen-by-screen guide is in [docs/user-guide.md](docs/user-guide.md).
 
@@ -45,7 +46,7 @@ A screen-by-screen guide is in [docs/user-guide.md](docs/user-guide.md).
 
 ## Tech in one paragraph
 
-The whole app is one static file, [`index.html`](index.html), with inline CSS and plain JavaScript. It has no framework, no build step and no runtime dependencies. It makes no network requests: no fonts, no analytics, no backend. State lives in the browser's `localStorage`, under the key `skovhugger.v1`. GitHub Pages serves the file straight from the `main` branch. [`package.json`](package.json) exists only for the Playwright tests.
+The whole app is one static file, [`index.html`](index.html), with inline CSS and plain JavaScript. It has no framework, no build step and no runtime dependencies. No fonts or analytics are loaded. The game in progress lives in the browser's `localStorage`, under the key `skovhugger.v1`. Finished games go to a small Cloudflare Worker + D1 database in [`worker/`](worker), which the history screens read. GitHub Pages serves the file straight from the `main` branch. [`package.json`](package.json) exists only for the Playwright tests.
 
 ```bash
 npm install && npx playwright install chromium   # once

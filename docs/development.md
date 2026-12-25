@@ -8,7 +8,7 @@ There is nothing to build. Open the file:
 xdg-open index.html        # Linux; on macOS: open index.html
 ```
 
-`file://` works because the app makes no requests. To try it on a phone on the same network, serve the folder:
+`file://` works: the only requests are to the history API, which allows any origin. To try it on a phone on the same network, serve the folder:
 
 ```bash
 python3 -m http.server 8000     # then open http://<this-machine's-LAN-IP>:8000 on the phone
@@ -43,6 +43,11 @@ What it checks:
 | round down | with the toggle off, 15 halves to 7 |
 | undo | undo steps back into the previous player's turn and restores its first two darts, then removes one more |
 | reload | a game reloaded mid-turn resumes on the right player and dart |
+| saved once | a finished game is PUT once, not again on reload; after undo + finishing again it is PUT under the same id |
+| offline | with the API down the game waits in the outbox, and is sent on the next page load |
+| history | game list, an old game's table, a player card and the player board, plus the back navigation |
+
+The tests never touch the network: `fakeApi()` in `tests/smoke.mjs` answers `GET/PUT …workers.dev/games` in-process, like `worker/src/index.js`. `page.api.games` holds what was saved, and `page.api.down = true` simulates being offline.
 
 Every test also fails on any uncaught page error. Run `npm test` after every change to `index.html`. Expected output ends with `all passed`.
 
@@ -72,6 +77,47 @@ gh api repos/MSvante/skovhugger/pages/builds/latest --jq '.status + " " + .commi
 The repo also contains `docs/`, `tests/` and `package.json`. Pages publishes them as static files, which is harmless. `node_modules/` is git-ignored.
 
 Phones may hold the old page for a short while. A reload fixes it.
+
+## The history backend (`worker/`)
+
+A Cloudflare Worker with one D1 database. Code and API: [architecture.md → History](architecture.md#history-the-cloud-part).
+
+```bash
+cd worker
+npm install                                   # once: installs wrangler
+npm run db:local && npm run dev               # local Worker + local D1 on http://127.0.0.1:8787
+```
+
+Point a browser at the local Worker by running this in the app's console, then reload:
+
+```js
+localStorage.setItem("skovhugger.api", "http://127.0.0.1:8787")    // removeItem(...) to go back
+```
+
+Production: **https://skovhugger-api.skovhugger-api.workers.dev**, D1 database `skovhugger` (Western Europe), first deployed 2026-12-25.
+
+**Auth:** wrangler needs either `npx wrangler login` (browser OAuth with a callback to `localhost:8976`, so the browser must run on the same machine as wrangler) or an API token in `CLOUDFLARE_API_TOKEN` (dashboard → My Profile → API Tokens → template *Edit Cloudflare Workers* + *Account · D1 · Edit*). On the NUC the token is in `~/.config/cloudflare-skovhugger.env`; load it with `set -a && . ~/.config/cloudflare-skovhugger.env && set +a`.
+
+### First deploy (done once, kept for a rebuild)
+
+```bash
+cd worker
+npx wrangler login                            # or export CLOUDFLARE_API_TOKEN
+npx wrangler d1 create skovhugger             # prints a database_id: put it in wrangler.toml
+npm run db:remote                             # creates the table
+npm run deploy                                # prints https://skovhugger-api.<account>.workers.dev
+```
+
+Then set `API` in `index.html` to that URL and push.
+
+### Later changes
+
+- Worker code: `cd worker && npm run deploy`. Deploy the Worker **before** pushing an app change that depends on it.
+- Schema: add the change to `schema.sql` as an idempotent statement and run `npm run db:remote`.
+- Data: the D1 console in the Cloudflare dashboard, or `npx wrangler d1 execute skovhugger --remote --command "SELECT ..."`. To remove a junk game: `DELETE FROM games WHERE id = '...'`.
+- Restore: D1 Time Travel can roll the database back to any minute in the last 7 days on the free plan (`npx wrangler d1 time-travel restore skovhugger --timestamp=...`).
+
+Free-plan limits (100,000 Worker requests a day, 5 GB D1) are far above what this app uses.
 
 ## Changing the rules
 
@@ -105,7 +151,7 @@ Most changes touch only `ROUNDS`, the limits and the pad. Checklist:
 
 ## Conventions
 
-- **Keep it one file.** No build step, no dependencies at runtime. A static `index.html` is the deployment.
+- **Keep it one file.** No build step, no dependencies at runtime. A static `index.html` is the deployment. The Worker is the one exception, and it stays one file too.
 - UI text is **Danish**. Code, comments, commit messages and docs are **English**.
 - Plain DOM and template strings. Escape user text with `esc()`.
 - New colours go into `:root` tokens, and red is reserved (see [design.md](design.md#the-one-idea)).

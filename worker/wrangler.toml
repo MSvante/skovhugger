@@ -1,0 +1,8 @@
+name = "skovhugger-api"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "skovhugger"
+database_id = "54d622a0-6425-4078-a386-b09df6fbeb7b"

@@ -1,6 +1,6 @@
 # Architecture
 
-Everything is in [`index.html`](../index.html), about 520 lines. This document maps that file: what each part does, the data model, and the rules the code relies on. Line numbers are left out on purpose because they drift. Search for the names given here instead.
+The app is in [`index.html`](../index.html), about 860 lines. The only other code is the small game-history backend in [`worker/`](../worker) (see [History](#history-the-cloud-part)). This document maps that file: what each part does, the data model, and the rules the code relies on. Line numbers are left out on purpose because they drift. Search for the names given here instead.
 
 ## File layout
 
@@ -14,7 +14,11 @@ index.html
 │   ├── <section id="setup">   team columns, rounding toggle, Start, rules strip + list
 │   ├── <section id="game">    topbar, round strip, hero (score + chop), standings, pad, table
 │   ├── <section id="menu">    resume / restart / new
-│   └── <section id="end">     winner, final standings, table, undo/again/new
+│   ├── <section id="end">     winner, final standings, save status, table, undo/again/new/history
+│   ├── <section id="history"> Logbogen (game list) and Tavlen (player board), as two tabs
+│   ├── <section id="hgame">   one old game: winner, standings, table, players
+│   ├── <section id="player">  Spillerkortet: one player's stats
+│   └── <datalist>s            name suggestions for the setup inputs
 ├── <div id="toast">           short error messages (only used by Start validation)
 └── <script>                   all logic, "use strict", no modules
 ```
@@ -52,7 +56,11 @@ There are four module-level variables:
 {
   teams: [ { name: "Brænde-Bent", players: ["Mathias", "Anne Sofie"] }, ... ],  // 2..4 teams, 1..4 players
   roundUp: true,        // halving rounds up (Math.ceil) or down (Math.floor)
-  turns: null | [...]   // null = no game running (setup screen); array = game in progress or finished
+  turns: null | [...],  // null = no game running (setup screen); array = game in progress or finished
+  // history fields, see "History" below:
+  gid, gkey,            // random game id + secret key, made at Start and Restart
+  finishedAt,           // ISO time the game first finished
+  sentSig               // JSON of [teams, roundUp, turns] last put in the outbox, so a re-render doesn't send twice
 }
 ```
 
@@ -97,6 +105,7 @@ At the bottom of the script:
 1. Repair the loaded teams: pad to `MIN_TEAMS`, and give every empty team one player.
 2. Sync the rounding checkbox with `S.roundUp`.
 3. If `S.turns` is set, render the game, which switches itself to the end screen if the game is finished. Otherwise, show setup.
+4. `flush()` sends any games still in the outbox, and `loadHistory()` fetches the history in the background to fill the name suggestions.
 
 ## The scoring engine
 
@@ -131,6 +140,8 @@ How it works:
 3. For a closed team-round: if `pts === 0` it is a halving, `total = ceil(before/2)` or `floor(before/2)` depending on `S.roundUp`. Otherwise `total = before + pts`.
 
 `hist[ti][r].at` is used to ask "did the turn just entered close a round, and was it a halving?" (`c.last.at === c.done - 1 && c.last.halved`). That drives the chop animation and the double vibration.
+
+`order(g)`, `compute(g)`, `rowsHTML(c, ti, g)` and `tableHTML(c, r, ti, g)` take a game object, defaulting to `S`. The history screens pass old games through the same functions, so an old game is scored and drawn exactly like a live one.
 
 Cost: O(turns × turns) because of the `findIndex` per team-round, at most 160 × 160. That is negligible, and the simplicity is worth more than caching.
 
@@ -206,6 +217,53 @@ There is no redo.
 - `restart()`: `S.turns = []`, keep the teams. It asks `confirm()` only when opened from the menu with turns recorded (not from the end screen).
 - `newGame()`: `S.turns = null`, back to setup with the teams still filled in. It asks `confirm()` from the menu.
 
+## History: the cloud part
+
+Finished games are stored in a Cloudflare Worker with a D1 (SQLite) database, so stats cover every game, whichever phone kept score. Code: [`worker/src/index.js`](../worker/src/index.js), table: [`worker/schema.sql`](../worker/schema.sql). The URL is the `API` constant at the top of the history section of the script (override it per browser with `localStorage["skovhugger.api"]`, used for local development).
+
+### API
+
+| Call | Does |
+|---|---|
+| `GET /games` | `{ games: [{ id, finishedAt, game }] }`, newest first, at most 5000 |
+| `PUT /games/:id` with `{ key, game }` | Creates the game, or replaces it if `key` is the key it was created with (else 403). `game` is `{ teams, roundUp, turns, finishedAt }`. |
+
+There are no accounts. The Worker rejects anything that isn't a **finished** game in the app's shape (2–4 teams, 1–4 players, names ≤ 40 characters, exactly 10 turns per player, turns in one of the three known formats), stores only the known fields, and keeps only a SHA-256 of the key. Nothing can be deleted through the API. CORS is open (`*`): there are no cookies, so CORS isn't a security boundary here.
+
+### Saving a game
+
+1. **Start** and **Restart** call `newGameId()`: a fresh random `S.gid` and secret `S.gkey`.
+2. `renderEnd()` calls `recordGame()`. If `[teams, roundUp, turns]` differs from `S.sentSig`, it writes `{ key, game }` into the **outbox** (`localStorage["skovhugger.outbox"]`, keyed by game id) and calls `flush()`.
+3. `flush()` PUTs every outbox entry. A 2xx or a permanent 4xx removes the entry (unless it was replaced while sending); network errors, 408 and 429 leave it for later. It runs at boot, on the `online` event, and after each finished game.
+4. The end screen's `#saveMsg` shows `Gemmer…`, `✓ Gemt i historikken`, `Ikke gemt endnu…` or `Kunne ikke gemmes`.
+
+**Undo after the end** (`Fortryd sidste pil`) and finishing again changes `turns`, so the game is sent again under the **same id and key** and replaces the stored row. Restart makes a new id, so the next game is a new row. A game in progress from before this feature has no `gid`; `recordGame()` makes one when it finishes.
+
+### Reading the history
+
+`loadHistory()` GETs `/games`, caches the result in `localStorage["skovhugger.history"]` (used when offline, marked "offline" in the header), adds any outbox games on top (shown as "ikke sendt endnu"), and turns each record into an *info* with `gameInfo()`: `{ id, g, c: compute(g), at, top, halvings, pending }`.
+
+`stats(infos)` replays every game, oldest first, and returns per player:
+
+| Stat | Definition |
+|---|---|
+| identity | name trimmed and lower-cased (`pkey`). The display name is the latest spelling. **Unnamed players are left out.** |
+| `games`, `wins` | a win is a **sole** first place; a draw counts for nobody |
+| snit/tur | points ÷ turns, via `turnValue()` |
+| blanke | turns that scored 0, as % of turns |
+| per round | turns, points and blank turns per round; the card marks the round with the highest blank rate in red |
+| rammer 41 | 41-round turns that scored 41, as % |
+| bedste makker | teammate with the best win rate together (ties: more games) |
+| flest sejre i træk | longest run of wins, in time order |
+
+plus records across the filtered games: highest team total, best single turn, most halvings in one game. The board's chips filter by time: all, 30 days, or the last 12 hours ("I aften").
+
+Name suggestions at setup (`refreshNames()`) come from the same data, so typing "be" offers "Bent" and the same person keeps one row on the board.
+
+### Navigation
+
+`go(id)` pushes the current view on `navStack` and shows `id`; every `‹ Tilbage` button (`data-back`) calls `back()`, which pops it. The history screens open from setup (`Historik ›`), the menu and the end screen.
+
 ## CSS structure
 
 - Tokens in `:root`: colours (`--bg --ink --soft --hair --cell --red --green --grey`) and `--cond`, the condensed font stack. See [design.md](design.md) for what each one is for.
@@ -222,3 +280,5 @@ There is no redo.
 5. Escape every user string with `esc()`.
 6. Call `save()` after every state mutation.
 7. The storage key stays `skovhugger.v1` unless you also migrate old saves. A new key orphans every saved game.
+8. Changing `ROUNDS`, the limits or the turn format also changes what the Worker must accept (`worker/src/index.js`) and how **stored** games are read. Old games in D1 are replayed with today's `ROUNDS`, so a new round order would mis-score every stored game unless games carry a format version.
+9. Only `recordGame()` writes to the outbox, and only `flush()` sends. Keep the outbox the single path to the server, so offline games are never lost.
