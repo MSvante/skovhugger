@@ -219,7 +219,7 @@ There is no redo.
 
 ## History: the cloud part
 
-Finished games are stored in a Cloudflare Worker with a D1 (SQLite) database, so stats cover every game, whichever phone kept score. Code: [`worker/src/index.js`](../worker/src/index.js), table: [`worker/schema.sql`](../worker/schema.sql). The URL is the `API` constant at the top of the history section of the script (override it per browser with `localStorage["skovhugger.api"]`, used for local development).
+Finished games are stored in a Cloudflare Worker with a D1 (SQLite) database, so stats cover every game, whichever phone kept score ([ADR-0001](adr/0001-cloudflare-worker-d1-for-game-history.md)). Code: [`worker/src/index.js`](../worker/src/index.js), table: [`worker/schema.sql`](../worker/schema.sql). The URL is the `API` constant at the top of the history section of the script (override it per browser with `localStorage["skovhugger.api"]`, used for local development).
 
 ### API
 
@@ -230,7 +230,7 @@ Finished games are stored in a Cloudflare Worker with a D1 (SQLite) database, so
 
 There are no accounts. The Worker rejects anything that isn't a **finished** game in the app's shape (2–4 teams, 1–4 players, names ≤ 40 characters, exactly 10 turns per player, turns in one of the three known formats), stores only the known fields, and keeps only a SHA-256 of the key. Nothing can be deleted through the API. CORS is open (`*`): there are no cookies, so CORS isn't a security boundary here.
 
-**No club code, on purpose** (decided 2026-12-25): reads and writes are open to anyone with the URL. A shared code checked against a Worker secret (for writes, or writes + reads) was offered and declined: the risk is junk games, which can be deleted in the D1 console. Revisit if junk shows up or player names should be private.
+**No club code, on purpose** ([ADR-0002](adr/0002-open-history-api-without-club-code.md), 2026-12-25): reads and writes are open to anyone with the URL. A shared code checked against a Worker secret (for writes, or writes + reads) was offered and declined: the risk is junk games, which can be deleted in the D1 console. Revisit if junk shows up or player names should be private.
 
 ### Saving a game
 

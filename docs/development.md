@@ -74,7 +74,7 @@ gh api repos/MSvante/skovhugger/pages/builds/latest --jq '.status + " " + .commi
 #   -> "built <sha>" means it is live at https://msvante.github.io/skovhugger/
 ```
 
-The repo also contains `docs/`, `tests/` and `package.json`. Pages publishes them as static files, which is harmless. `node_modules/` is git-ignored.
+The repo also contains `docs/`, `tests/`, `worker/` and `package.json`. Pages publishes them as static files, which is harmless. `node_modules/` is git-ignored.
 
 Phones may hold the old page for a short while. A reload fixes it.
 
@@ -118,6 +118,16 @@ Then set `API` in `index.html` to that URL and push.
 - Restore: D1 Time Travel can roll the database back to any minute in the last 7 days on the free plan (`npx wrangler d1 time-travel restore skovhugger --timestamp=...`).
 
 Free-plan limits (100,000 Worker requests a day, 5 GB D1) are far above what this app uses.
+
+### Imported games
+
+The 5 games from 2026-12-25 (Leif Svante vs Markus) were imported from the Google Sheet "Skovhugger - Kirkeve" (tab `25/12`). The sheet holds only running team totals per round, so:
+
+- ids are `kirkeve-2026-12-25-1` … `-5`; finish times were set to 18:00–20:00 local, 30 minutes apart (the sheet has no times),
+- each round is stored as one **turn total** (a plain number, the oldest turn format `turnValue()` reads), worked out from the difference between round totals. A drop counts as a halving.
+- Game 4 is stored as Leif Svante 18 – 2 Markus, while the sheet says 20. The sheet's 144 → 77 in round 20 isn't possible under the rules, so it became a halving (72). The user chose to keep the sheet's numbers wherever the rules allow.
+
+Their per-game keys aren't kept. To change one of these games, edit the row in D1 directly (`wrangler d1 execute … --command "UPDATE games SET data = … WHERE id = …"`).
 
 ## Changing the rules
 

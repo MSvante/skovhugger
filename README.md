@@ -42,6 +42,7 @@ A screen-by-screen guide is in [docs/user-guide.md](docs/user-guide.md).
 | [docs/architecture.md](docs/architecture.md) | Developers | Code layout, state and storage format, scoring engine, rendering, input, undo |
 | [docs/design.md](docs/design.md) | Designers / developers | The visual system, and why the UI looks and behaves as it does (with the decision history) |
 | [docs/development.md](docs/development.md) | Developers | Running locally, tests, screenshots, deploying, how to change rules or limits |
+| [docs/adr/](docs/adr/README.md) | Developers | Architecture decisions: the history backend, and why its API is open |
 | [CLAUDE.md](CLAUDE.md) | Claude Code | Short working notes for AI-assisted changes |
 
 ## Tech in one paragraph
