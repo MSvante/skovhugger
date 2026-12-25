@@ -1,0 +1,13 @@
+{
+  "name": "skovhugger",
+  "private": true,
+  "type": "module",
+  "description": "Score app for the Danish darts game Skovhugger. The app itself is index.html; this file only exists for the tests.",
+  "scripts": {
+    "test": "node tests/smoke.mjs",
+    "shots": "node tests/screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
